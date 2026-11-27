@@ -1,15 +1,15 @@
 #include <stdio.h>
 
 #define SQUARE_COUNT 64
-enum Piece
+enum PieceType
 {
-    Piece_EMPTY = 0,
-    Piece_PAWN = 1,
-    Piece_KNIGHT = 2,
-    Piece_BISHOP = 3,
-    Piece_ROOK = 4,
-    Piece_QUEEN = 5,
-    Piece_KING = 6
+    PieceType_EMPTY = 0,
+    PieceType_PAWN = 1,
+    PieceType_KNIGHT = 2,
+    PieceType_BISHOP = 3,
+    PieceType_ROOK = 4,
+    PieceType_QUEEN = 5,
+    PieceType_KING = 6
 };
 enum Color
 {
@@ -17,32 +17,39 @@ enum Color
     Color_BLACK = 1
 };
 
-char turn_to_FEN_character(enum Piece piece_type, enum Color piece_color);
+char turn_to_FEN_character(enum PieceType piece_type, enum Color piece_color);
 
 int main(void)
 {
-    char fen_char = turn_to_FEN_character(Piece_PAWN, Color_WHITE);
-    printf("FEN character for white pawn: %c\n", fen_char);
+    char fen_char = turn_to_FEN_character(PieceType_PAWN, Color_WHITE);
+    printf("%c\n", fen_char);
+    printf("%c\n", turn_to_FEN_character(PieceType_KNIGHT, Color_BLACK));
+    printf("%c\n", turn_to_FEN_character(PieceType_BISHOP, Color_WHITE));
+    printf("%c\n", turn_to_FEN_character(PieceType_ROOK, Color_BLACK));
+    printf("%c\n", turn_to_FEN_character(PieceType_QUEEN, Color_WHITE));
+    printf("%c\n", turn_to_FEN_character(PieceType_KING, Color_BLACK));
     return 0;
 }
 
-char turn_to_FEN_character(enum Piece piece_type, enum Color piece_color)
+char turn_to_FEN_character(enum PieceType piece_type, enum Color piece_color)
 {
     switch (piece_type)
     {
-    case Piece_PAWN:
+    case PieceType_PAWN:
         return (piece_color == Color_WHITE) ? 'P' : 'p';
-    case Piece_KNIGHT:
+    case PieceType_KNIGHT:
         return (piece_color == Color_WHITE) ? 'N' : 'n';
-    case Piece_BISHOP:
+    case PieceType_BISHOP:
         return (piece_color == Color_WHITE) ? 'B' : 'b';
-    case Piece_ROOK:
+    case PieceType_ROOK:
         return (piece_color == Color_WHITE) ? 'R' : 'r';
-    case Piece_QUEEN:
+    case PieceType_QUEEN:
         return (piece_color == Color_WHITE) ? 'Q' : 'q';
-    case Piece_KING:
+    case PieceType_KING:
         return (piece_color == Color_WHITE) ? 'K' : 'k';
-    default:
+    case PieceType_EMPTY:
         return '.';
+    default:
+        return '?';
     }
 }
