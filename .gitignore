@@ -5,6 +5,8 @@
 # Outputs
 *.exe
 *.o
+*.i
+*.s
 *.log
 
 # OS
