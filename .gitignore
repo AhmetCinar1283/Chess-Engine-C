@@ -1,15 +1,11 @@
 # Secret
-.env
-.local
-.venv
+*.env
+*.local
 
 # Outputs
-.exe
-.o
-.log
-
-# IDEs
-.vscode
+*.exe
+*.o
+*.log
 
 # OS
 .DS_Store
