@@ -3,45 +3,45 @@
 #define SQUARE_COUNT 64
 enum Piece
 {
-    EMPTY = 0,
-    PAWN = 1,
-    KNIGHT = 2,
-    BISHOP = 3,
-    ROOK = 4,
-    QUEEN = 5,
-    KING = 6
+    Piece_EMPTY = 0,
+    Piece_PAWN = 1,
+    Piece_KNIGHT = 2,
+    Piece_BISHOP = 3,
+    Piece_ROOK = 4,
+    Piece_QUEEN = 5,
+    Piece_KING = 6
 };
 enum Color
 {
-    WHITE = 0,
-    BLACK = 1
+    Color_WHITE = 0,
+    Color_BLACK = 1
 };
 
-int turn_FEN_character(enum Piece piece_type, enum Color piece_color);
+char turn_to_FEN_character(enum Piece piece_type, enum Color piece_color);
 
 int main(void)
 {
-    char fen_char = turn_FEN_character(PAWN, WHITE);
+    char fen_char = turn_to_FEN_character(Piece_PAWN, Color_WHITE);
     printf("FEN character for white pawn: %c\n", fen_char);
     return 0;
 }
 
-int turn_FEN_character(enum Piece piece_type, enum Color piece_color)
+char turn_to_FEN_character(enum Piece piece_type, enum Color piece_color)
 {
     switch (piece_type)
     {
-    case PAWN:
-        return (piece_color == WHITE) ? 'P' : 'p';
-    case KNIGHT:
-        return (piece_color == WHITE) ? 'N' : 'n';
-    case BISHOP:
-        return (piece_color == WHITE) ? 'B' : 'b';
-    case ROOK:
-        return (piece_color == WHITE) ? 'R' : 'r';
-    case QUEEN:
-        return (piece_color == WHITE) ? 'Q' : 'q';
-    case KING:
-        return (piece_color == WHITE) ? 'K' : 'k';
+    case Piece_PAWN:
+        return (piece_color == Color_WHITE) ? 'P' : 'p';
+    case Piece_KNIGHT:
+        return (piece_color == Color_WHITE) ? 'N' : 'n';
+    case Piece_BISHOP:
+        return (piece_color == Color_WHITE) ? 'B' : 'b';
+    case Piece_ROOK:
+        return (piece_color == Color_WHITE) ? 'R' : 'r';
+    case Piece_QUEEN:
+        return (piece_color == Color_WHITE) ? 'Q' : 'q';
+    case Piece_KING:
+        return (piece_color == Color_WHITE) ? 'K' : 'k';
     default:
         return '.';
     }
