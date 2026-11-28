@@ -1,26 +1,24 @@
 #include <stdio.h>
-#include <stdint.h>
 
-int main(void) {
-    uint64_t length = 8;
-    uint64_t area = length * length;
+void change_array(int values[])
+{
+    values[0] = 99;
+}
 
-    char w_pawn = 'P';
-    char b_pawn = 'p';
-    
-    printf("The pawns are: %c and %c\n\n", w_pawn, b_pawn);
-    printf("The area of a square with length %llu is %llu.\n", (unsigned long long)length, (unsigned long long)area);
-    printf("The size of uint64_t is: %zu bytes\n", sizeof(uint64_t));
-    
-    uint8_t number = 255;
-    printf("The number is: %u\n\n", number);
-    number = number + 1;
-    printf("After incrementing, the number is: %u\n", number);
+void change_number(int number)
+{
+    number = 99;
+}
 
-    number = 0;
-    printf("The number is: %u\n\n", number);
-    number = number - 1;
-    printf("After decrementing, the number is: %u\n", number);
+int main(void)
+{
+    int values[3] = {1, 2, 3};
+    int x = 1;
 
+    change_array(values);
+    change_number(x);
+
+    printf("values[0] = %d\n", values[0]);   /* 99 */
+    printf("x = %d\n", x);                   /* 1: değişmedi */
     return 0;
 }
