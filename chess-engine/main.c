@@ -73,7 +73,7 @@ void print_board(int8_t *board, char *brd_str, int direction);
  * Only the first of the six FEN fields is produced.
  *
  * @param[in]  brd_int Array of SQUARE_COUNT pieces.
- * @param[out] fen_str Zero-initialized buffer of at least 72 bytes.
+ * @param[out] fen_str String of FEN about board at least 72 bytes.
  */
 void FEN_board(int8_t *brd_int, char *fen_str);
 
@@ -241,6 +241,7 @@ void FEN_board(int8_t *brd_int, char *fen_str)
             fen_str[poss++] = '/';
         }
     }
+    fen_str[poss] = '\0';
 
     int empty_count = 0;
     poss = 0;
