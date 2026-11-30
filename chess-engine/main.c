@@ -229,18 +229,22 @@ void FEN_board(int8_t *brd_int, char *fen_str)
 
     int poss = 0;
 
-    for (int i = 0; i < SQUARE_COUNT; i++)
+    for (int row_i = 0; row_i < BOARD_H; row_i++)
     {
-        int piece_i = get_directed_index_of_piece(i, 1);
-        enum Color piece_color = get_piece_color(brd_int[piece_i]);
-        enum PieceType piece_type = get_piece_type(brd_int[piece_i]);
-
-        fen_str[poss++] = get_FEN_character(piece_type, piece_color);
-        if ((i + 1) % 8 == 0 && i != SQUARE_COUNT - 1)
+        for (int col_i = 0; col_i < BOARD_W; col_i++)
         {
-            fen_str[poss++] = '/';
+            int piece_i = (7 - row_i) * 8 + (col_i);
+            enum Color piece_color = get_piece_color(brd_int[piece_i]);
+            enum PieceType piece_type = get_piece_type(brd_int[piece_i]);
+
+            fen_str[poss++] = get_FEN_character(piece_type, piece_color);
+            if (col_i == BOARD_W-1 && row_i != BOARD_H - 1)
+            {
+                fen_str[poss++] = '/';
+            }
         }
     }
+
     fen_str[poss] = '\0';
 
     int empty_count = 0;
