@@ -1,27 +1,19 @@
 {
+    "version": "2.0.0",
     "tasks": [
         {
+            "label": "Build C (debug)",
             "type": "process",
-            "label": "Build chess engine (GCC)",
-            "command": "C:\\msys64\\ucrt64\\bin\\gcc.exe",
+            "command": "powershell.exe",
             "args": [
-                "-fdiagnostics-color=always",
-                "-std=c17",
-                "-Wall",
-                "-Wextra",
-                "-g",
-                "-I",
-                "${workspaceFolder}/chess-engine/src",
-                "${workspaceFolder}/chess-engine/src/cli/main.c",
-                "${workspaceFolder}/chess-engine/src/cli/print.c",
-                "${workspaceFolder}/chess-engine/src/engine/board.c",
-                "${workspaceFolder}/chess-engine/src/engine/fen.c",
-                "-o",
-                "${workspaceFolder}/chess-engine/chess-debug.exe"
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/.vscode/build-c.ps1",
+                "-Active",
+                "${file}"
             ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
             "problemMatcher": [
                 "$gcc"
             ],
@@ -30,6 +22,5 @@
                 "isDefault": true
             }
         }
-    ],
-    "version": "2.0.0"
+    ]
 }

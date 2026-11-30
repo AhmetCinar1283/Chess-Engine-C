@@ -1,3 +1,5 @@
+#ifndef CHESS_ENGINE_FEN_INCLUDED
+#define CHESS_ENGINE_FEN_INCLUDED
 #include "engine/board.h"
 
 
@@ -22,3 +24,6 @@ char get_FEN_character(enum PieceType piece_type, enum Color piece_color);
  * @param[out] fen_str String of FEN about board at least 72 bytes.
  */
 void FEN_board(int8_t *brd_int, char *fen_str);
+
+
+#endif

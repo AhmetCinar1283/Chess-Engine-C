@@ -10,8 +10,6 @@
 
 
 /**
- * @brief Maps an on-screen position to a board index.
- *
  * Screen positions are counted row by row, starting at the top left (0).
  *
  * @param undirected_index Screen position, from 0 to 63.
@@ -22,7 +20,7 @@ static int get_directed_index_of_piece(int undirected_index, int direction);
 
 
 
-int get_directed_index_of_piece(int undirected_index, int direction)
+static int get_directed_index_of_piece(int undirected_index, int direction)
 {
     int row_i = undirected_index / 8;
     int col_i = undirected_index % 8;

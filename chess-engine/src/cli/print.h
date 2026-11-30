@@ -1,3 +1,6 @@
+#ifndef CLI_PRINT_INCLUDED
+#define CLI_PRINT_INCLUDED
+
 #include <stdint.h>
 
 
@@ -10,3 +13,4 @@
  */
 void print_board(int8_t *board, char *brd_str, int direction);
 
+#endif

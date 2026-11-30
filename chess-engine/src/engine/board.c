@@ -1,6 +1,10 @@
 #include "engine/board.h"
 
+#include <assert.h>
 #include <stdlib.h>
+#include <string.h>
+
+#define alphabet "abcdefgh"
 
 void get_start_position(int8_t *brd_int)
 {
@@ -38,7 +42,6 @@ void get_start_position(int8_t *brd_int)
     brd_int[63] = PieceType_ROOK * Color_BLACK;
 }
 
-
 enum PieceType get_piece_type(int8_t piece)
 {
     return abs(piece);
@@ -48,4 +51,34 @@ enum Color get_piece_color(int8_t piece)
 {
     return (piece > 0) ? Color_WHITE : (piece < 0) ? Color_BLACK
                                                    : Color_NONE;
+}
+
+int turn_squareLoc_to_idx(const char *loc_str)
+{
+    assert(loc_str != NULL);
+    assert(loc_str[0] != '\0' && loc_str[1] != '\0');
+    assert(loc_str[2] == '\0'); // "e44" gibi fazla karakterleri de yakalar
+
+    const char *pos = strchr(alphabet, loc_str[0]);
+    char rank_ch = loc_str[1];
+
+    assert(pos != NULL);
+    assert(rank_ch >= '1' && rank_ch <= '8');
+
+    int col_i = (int)(pos - alphabet);
+    int row_i = rank_ch - '1';
+
+    return row_i * BOARD_W + col_i;
+}
+
+char *turn_squareLoc_to_str(int loc_idx, char *out_str)
+{
+    assert(out_str != NULL);
+    assert(loc_idx >= 0 && loc_idx < BOARD_W * BOARD_H);
+
+    out_str[0] = alphabet[loc_idx % BOARD_W];
+    out_str[1] = (char)('1' + (loc_idx / BOARD_W));
+    out_str[2] = '\0';
+
+    return out_str;
 }

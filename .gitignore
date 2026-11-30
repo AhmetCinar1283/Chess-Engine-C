@@ -8,6 +8,7 @@
 *.i
 *.s
 *.log
+build/
 
 # OS
 .DS_Store

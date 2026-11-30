@@ -63,5 +63,22 @@ enum Color get_piece_color(int8_t piece);
  */
 enum PieceType get_piece_type(int8_t piece);
 
+/**
+ * @brief Turn board location string to index
+ * 
+ * @param loc_str location value "e4", "h3"...
+ * @return index of square in board_int
+ */
+int turn_squareLoc_to_idx(const char *loc_str);
+
+/**
+ * @brief Turn board location index to string
+ * 
+ * @param loc_idx location of square index in 1D board
+ * @param out_str output buffer of at least 3 bytes
+ * @return out_str on success, NULL on invalid input
+ */
+char *turn_squareLoc_to_str(int loc_idx, char *out_str);
+
 
 #endif
