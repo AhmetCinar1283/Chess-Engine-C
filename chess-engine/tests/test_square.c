@@ -1,5 +1,4 @@
-#include <stdio.h>
-#include <stdlib.h>
+#include <assert.h>
 #include <string.h>
 
 #include "engine/board.h"
@@ -7,23 +6,32 @@
 int main(void)
 {
     char location[3];
-    int test_loc_idx = 63;
-    turn_squareLoc_to_str(test_loc_idx, location);
 
-    const char test_loc[] = "a3";
-    int loc_idx = turn_squareLoc_to_idx(test_loc);
+    assert(turn_squareLoc_to_idx("a1") == 0);
+    assert(turn_squareLoc_to_idx("h1") == 7);
+    assert(turn_squareLoc_to_idx("a3") == 16);
+    assert(turn_squareLoc_to_idx("e4") == 28);
+    assert(turn_squareLoc_to_idx("a8") == 56);
+    assert(turn_squareLoc_to_idx("h8") == 63);
+    assert(turn_squareLoc_to_str(63, location) == location);
+    assert(strcmp(location, "h8") == 0);
 
-    const int expected_idx = 16;
-    const char expected_location[] = "h8";
-    if (loc_idx != expected_idx || strcmp(location, expected_location) != 0)
+    assert(turn_squareLoc_to_idx(NULL) == -1);
+    assert(turn_squareLoc_to_idx("") == -1);
+    assert(turn_squareLoc_to_idx("a") == -1);
+    assert(turn_squareLoc_to_idx("a33") == -1);
+    assert(turn_squareLoc_to_idx("E4") == -1);
+    assert(turn_squareLoc_to_idx("i3") == -1);
+    assert(turn_squareLoc_to_idx("a9") == -1);
+    assert(turn_squareLoc_to_str(-1, location) == NULL);
+    assert(turn_squareLoc_to_str(SQUARE_COUNT, location) == NULL);
+    assert(turn_squareLoc_to_str(0, NULL) == NULL);
+
+    for (int idx = 0; idx < SQUARE_COUNT; ++idx)
     {
-        fprintf(stderr, "test_square failed\n"
-                        "%s: expected %d, got %d\n"
-                        "%d: expected %s, got %s\n",
-                test_loc, expected_idx, loc_idx,
-                test_loc_idx, expected_location, location);
-        return EXIT_FAILURE;
+        assert(turn_squareLoc_to_str(idx, location) == location);
+        assert(turn_squareLoc_to_idx(location) == idx);
     }
 
-    return EXIT_SUCCESS;
+    return 0;
 }

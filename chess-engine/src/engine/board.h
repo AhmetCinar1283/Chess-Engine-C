@@ -67,7 +67,7 @@ enum PieceType get_piece_type(int8_t piece);
  * @brief Turn board location string to index
  * 
  * @param loc_str location value "e4", "h3"...
- * @return index of square in board_int
+ * @return Index of the square, or -1 for invalid input.
  */
 int turn_squareLoc_to_idx(const char *loc_str);
 

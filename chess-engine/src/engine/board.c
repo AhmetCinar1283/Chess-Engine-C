@@ -1,10 +1,9 @@
 #include "engine/board.h"
 
-#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define alphabet "abcdefgh"
+static const char alphabet[] = "abcdefgh";
 
 void get_start_position(int8_t *brd_int)
 {
@@ -55,15 +54,20 @@ enum Color get_piece_color(int8_t piece)
 
 int turn_squareLoc_to_idx(const char *loc_str)
 {
-    assert(loc_str != NULL);
-    assert(loc_str[0] != '\0' && loc_str[1] != '\0');
-    assert(loc_str[2] == '\0'); // "e44" gibi fazla karakterleri de yakalar
+    if (loc_str == NULL
+        || loc_str[0] == '\0' || loc_str[1] == '\0'
+        || loc_str[2] != '\0')
+    {
+        return -1;
+    }
 
     const char *pos = strchr(alphabet, loc_str[0]);
     char rank_ch = loc_str[1];
 
-    assert(pos != NULL);
-    assert(rank_ch >= '1' && rank_ch <= '8');
+    if (pos == NULL || rank_ch < '1' || rank_ch > '8')
+    {
+        return -1;
+    }
 
     int col_i = (int)(pos - alphabet);
     int row_i = rank_ch - '1';
@@ -73,8 +77,10 @@ int turn_squareLoc_to_idx(const char *loc_str)
 
 char *turn_squareLoc_to_str(int loc_idx, char *out_str)
 {
-    assert(out_str != NULL);
-    assert(loc_idx >= 0 && loc_idx < BOARD_W * BOARD_H);
+    if (out_str == NULL || loc_idx < 0 || loc_idx >= SQUARE_COUNT)
+    {
+        return NULL;
+    }
 
     out_str[0] = alphabet[loc_idx % BOARD_W];
     out_str[1] = (char)('1' + (loc_idx / BOARD_W));

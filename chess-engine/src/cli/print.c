@@ -4,7 +4,7 @@
 #include "engine/fen.h"
 
 
-#define alfabet "abcdefgh"
+#define alphabet "abcdefgh"
 
 
 
@@ -81,8 +81,8 @@ void print_board(int8_t *brd_int, char *brd_str, int direction)
     for (int i = 0; i < BOARD_W; i++)
     {
         brd_str[poss++] = direction == 1
-                              ? alfabet[i]
-                              : alfabet[7 - i];
+                              ? alphabet[i]
+                              : alphabet[7 - i];
         brd_str[poss++] = i == BOARD_W - 1 ? '\n' : ' ';
     }
 
