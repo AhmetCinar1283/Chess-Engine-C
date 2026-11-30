@@ -23,3 +23,11 @@ Optimization
 Today: (will update every commit)
     There is no module yet. Doing nothing except preparing environment
 
+
+## Commands for build and tests
+
+cd chess-engine
+cmake -S . -B build -G Ninja     # first time only
+
+cmake --build build
+ctest --test-dir build --output-on-failure

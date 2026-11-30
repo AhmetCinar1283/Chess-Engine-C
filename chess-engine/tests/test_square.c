@@ -7,6 +7,9 @@ int main(void)
 {
     char location[3];
 
+    Board board;
+    board_reset(&board);
+
     assert(turn_squareLoc_to_idx("a1") == 0);
     assert(turn_squareLoc_to_idx("h1") == 7);
     assert(turn_squareLoc_to_idx("a3") == 16);

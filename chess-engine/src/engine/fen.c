@@ -4,9 +4,9 @@
 
 
 
-void FEN_board(int8_t *brd_int, char *fen_str)
+void FEN_only_board(const Board *board, char *fen_str)
 {
-    if (fen_str == NULL || brd_int == NULL)
+    if (fen_str == NULL || board == NULL)
     {
         return;
     }
@@ -18,8 +18,8 @@ void FEN_board(int8_t *brd_int, char *fen_str)
         for (int col_i = 0; col_i < BOARD_W; col_i++)
         {
             int piece_i = (7 - row_i) * 8 + (col_i);
-            enum Color piece_color = get_piece_color(brd_int[piece_i]);
-            enum PieceType piece_type = get_piece_type(brd_int[piece_i]);
+            enum Color piece_color = get_piece_color(board->squares[piece_i]);
+            enum PieceType piece_type = get_piece_type(board->squares[piece_i]);
 
             fen_str[poss++] = get_FEN_character(piece_type, piece_color);
             if (col_i == BOARD_W-1 && row_i != BOARD_H - 1)

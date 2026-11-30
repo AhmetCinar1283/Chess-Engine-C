@@ -32,7 +32,7 @@ static int get_directed_index_of_piece(int undirected_index, int direction)
 
 
 
-void print_board(int8_t *brd_int, char *brd_str, int direction)
+void print_board(const Board *board, char *brd_str, int direction)
 {
 
     int poss = 0; // write position
@@ -59,7 +59,7 @@ void print_board(int8_t *brd_int, char *brd_str, int direction)
                 int undirected_i = row_i * 8 + col_i;
                 int piece_i = get_directed_index_of_piece(undirected_i, direction);
 
-                int8_t piece = brd_int[piece_i];
+                int8_t piece = board->squares[piece_i];
                 int p_color = get_piece_color(piece);
                 int p_type = get_piece_type(piece);
 

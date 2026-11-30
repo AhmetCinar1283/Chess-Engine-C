@@ -3,7 +3,7 @@
 
 
 #include <stdint.h>
-
+#include <stdbool.h>
 
 #define BOARD_W 8
 #define BOARD_H 8
@@ -29,8 +29,9 @@ enum Color
 
 typedef struct Board
 {
-    int8_t brd_int[64];
-    int play_turn;
+    int8_t squares[SQUARE_COUNT];
+    enum Color side_to_move;
+
 } Board;
 
 
@@ -40,9 +41,9 @@ typedef struct Board
  * Index 0 is a1, index 7 is h1 and index 63 is h8.
  * All 64 squares are overwritten, including the empty ones.
  *
- * @param[out] board Array of at least SQUARE_COUNT elements.
+ * @param[out] board Board to reset in place.
  */
-void get_start_position(int8_t *board);
+void board_reset(Board *board);
 
 
 /**

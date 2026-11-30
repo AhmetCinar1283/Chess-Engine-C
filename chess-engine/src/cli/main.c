@@ -18,19 +18,18 @@ typedef struct
 int main(void)
 {
     Board board = {0};
-    board.play_turn = 1;
 
     Board_Settings brd_settings = {0};
     brd_settings.brd_direction = 1;
     brd_settings.fen_str[0] = '\0';
     brd_settings.brd_str[0] = '\0';
 
-    get_start_position(board.brd_int);
-    print_board(board.brd_int, brd_settings.brd_str, brd_settings.brd_direction);
+    board_reset(&board);
+    print_board(&board, brd_settings.brd_str, brd_settings.brd_direction);
     printf("\n, direction -1:\n");
-    print_board(board.brd_int, brd_settings.brd_str, -1);
+    print_board(&board, brd_settings.brd_str, -1);
 
-    FEN_board(board.brd_int, brd_settings.fen_str);
+    FEN_only_board(&board, brd_settings.fen_str);
     printf("\nFEN: %s\n", brd_settings.fen_str);
     return 0;
 }

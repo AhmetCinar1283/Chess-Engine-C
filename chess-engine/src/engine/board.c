@@ -5,40 +5,42 @@
 
 static const char alphabet[] = "abcdefgh";
 
-void get_start_position(int8_t *brd_int)
+void board_reset(Board *board)
 {
-    brd_int[0] = PieceType_ROOK * Color_WHITE;
-    brd_int[1] = PieceType_KNIGHT * Color_WHITE;
-    brd_int[2] = PieceType_BISHOP * Color_WHITE;
-    brd_int[3] = PieceType_QUEEN * Color_WHITE;
-    brd_int[4] = PieceType_KING * Color_WHITE;
-    brd_int[5] = PieceType_BISHOP * Color_WHITE;
-    brd_int[6] = PieceType_KNIGHT * Color_WHITE;
-    brd_int[7] = PieceType_ROOK * Color_WHITE;
+    board->side_to_move = Color_WHITE;
+
+    board->squares[0] = PieceType_ROOK * Color_WHITE;
+    board->squares[1] = PieceType_KNIGHT * Color_WHITE;
+    board->squares[2] = PieceType_BISHOP * Color_WHITE;
+    board->squares[3] = PieceType_QUEEN * Color_WHITE;
+    board->squares[4] = PieceType_KING * Color_WHITE;
+    board->squares[5] = PieceType_BISHOP * Color_WHITE;
+    board->squares[6] = PieceType_KNIGHT * Color_WHITE;
+    board->squares[7] = PieceType_ROOK * Color_WHITE;
 
     for (int i = 8; i < 16; i++)
     {
-        brd_int[i] = PieceType_PAWN * Color_WHITE;
+        board->squares[i] = PieceType_PAWN * Color_WHITE;
     };
 
     for (int i = 16; i < 48; i++)
     {
-        brd_int[i] = PieceType_EMPTY * Color_NONE;
+        board->squares[i] = PieceType_EMPTY;
     };
 
     for (int i = 48; i < 56; i++)
     {
-        brd_int[i] = PieceType_PAWN * Color_BLACK;
+        board->squares[i] = PieceType_PAWN * Color_BLACK;
     };
 
-    brd_int[56] = PieceType_ROOK * Color_BLACK;
-    brd_int[57] = PieceType_KNIGHT * Color_BLACK;
-    brd_int[58] = PieceType_BISHOP * Color_BLACK;
-    brd_int[59] = PieceType_QUEEN * Color_BLACK;
-    brd_int[60] = PieceType_KING * Color_BLACK;
-    brd_int[61] = PieceType_BISHOP * Color_BLACK;
-    brd_int[62] = PieceType_KNIGHT * Color_BLACK;
-    brd_int[63] = PieceType_ROOK * Color_BLACK;
+    board->squares[56] = PieceType_ROOK * Color_BLACK;
+    board->squares[57] = PieceType_KNIGHT * Color_BLACK;
+    board->squares[58] = PieceType_BISHOP * Color_BLACK;
+    board->squares[59] = PieceType_QUEEN * Color_BLACK;
+    board->squares[60] = PieceType_KING * Color_BLACK;
+    board->squares[61] = PieceType_BISHOP * Color_BLACK;
+    board->squares[62] = PieceType_KNIGHT * Color_BLACK;
+    board->squares[63] = PieceType_ROOK * Color_BLACK;
 }
 
 enum PieceType get_piece_type(int8_t piece)

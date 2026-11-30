@@ -52,3 +52,7 @@ enable_testing()
 add_executable(test_square tests/test_square.c)
 target_link_libraries(test_square PRIVATE engine)
 add_test(NAME square COMMAND test_square) # passes if the exit code is 0
+
+add_executable(test_fen tests/test_fen.c)
+target_link_libraries(test_fen PRIVATE engine)
+add_test(NAME fen COMMAND test_fen)

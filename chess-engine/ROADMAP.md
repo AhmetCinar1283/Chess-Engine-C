@@ -25,9 +25,9 @@ Edit freely. Mark the current spot with **← now**.
 | 2 | Types, enum, switch | done |
 | 3 | Arrays, 1D board, printing, FEN piece placement | done |
 | 4 | Modules (.h / .c), square coordinates, assert tests | done |
-| 5 | CMake and CTest | **← now** |
-| 6 | Pointers and GDB | |
-| 7 | struct, const, clean board API | |
+| 5 | CMake and CTest | done |
+| 6 | Pointers and GDB | done |
+| 7 | struct, const, clean board API | **← now** |
 | 8 | Memory (stack, heap, lifetime) and sanitizers (Clang) | |
 | 9 | Bitwise operations | |
 | 10 | Stage review | |
@@ -41,6 +41,6 @@ Edit freely. Mark the current spot with **← now**.
 ## Open cleanups (do when it fits)
 
 - Hardcoded `8` / `7` in places despite `BOARD_W`
-- `get_start_position` sets the back rank by hand
+- `board_reset` sets the back rank by hand
 - `direction` could be `enum Color`
 - Naming: `turn_squareLoc_to_*` mixes camelCase and snake_case

@@ -20,10 +20,10 @@ char get_FEN_character(enum PieceType piece_type, enum Color piece_color);
  *
  * Only the first of the six FEN fields is produced.
  *
- * @param[in]  brd_int Array of SQUARE_COUNT pieces.
+ * @param[in]  board Board struct
  * @param[out] fen_str String of FEN about board at least 72 bytes.
  */
-void FEN_board(int8_t *brd_int, char *fen_str);
+void FEN_only_board(const Board *board, char *fen_str);
 
 
 #endif
