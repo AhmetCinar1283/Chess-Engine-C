@@ -12,6 +12,3 @@ build/
 
 # OS
 .DS_Store
-
-# experimental
-playground/

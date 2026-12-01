@@ -6,7 +6,7 @@
             "intelliSenseMode": "windows-gcc-x64",
             "cStandard": "c17",
             "includePath": [
-                "${workspaceFolder}/chess-engine/src"
+                "${workspaceFolder}/src"
             ]
         }
     ],
