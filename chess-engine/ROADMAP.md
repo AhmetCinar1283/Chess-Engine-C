@@ -28,8 +28,8 @@ Edit freely. Mark the current spot with **← now**.
 | 5 | CMake and CTest | done |
 | 6 | Pointers and GDB | done |
 | 7 | struct, const, clean board API | done |
-| 8 | Memory (stack, heap, lifetime) and sanitizers (Clang) | **← now** |
-| 9 | Bitwise operations | |
+| 8 | Memory (stack, heap, lifetime) and sanitizers (Clang) | done |
+| 9 | Bitwise operations | **← now** |
 | 10 | Stage review | |
 
 ## Rules we agreed on
@@ -44,3 +44,4 @@ Edit freely. Mark the current spot with **← now**.
 - `board_reset` sets the back rank by hand
 - `direction` could be `enum Color`
 - Naming: `turn_squareLoc_to_*` mixes camelCase and snake_case
+- Output buffers: functions like `FEN_only_board` should also take the buffer size and return an error instead of overflowing (Stage 2, C API cleanup)

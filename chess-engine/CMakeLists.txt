@@ -15,6 +15,15 @@ set(CMAKE_C_EXTENSIONS OFF) # plain C17, no GNU extensions
 # Compiler warnings, for every target defined below.
 add_compile_options(-Wall -Wextra -Wpedantic)
 
+## SENITIZER MODE
+# Turn on with -DSANITIZE=ON when configuring (meant for Clang).
+option(SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+
+if(SANITIZE)
+    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 
 # ----- Engine: a library (no main) -----
 
