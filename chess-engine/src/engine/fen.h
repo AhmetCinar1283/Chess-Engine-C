@@ -8,11 +8,11 @@
  * @brief Converts a piece to its FEN character.
  *
  * @param piece_type  Type of the piece, may be PieceType_EMPTY.
- * @param piece_color Color of the piece. Ignored for empty squares.
+ * @param piece_clr Color of the piece. Ignored for empty squares.
  * @return Uppercase letter for white, lowercase otherwise,
  *         '.' for an empty square, '?' for an unknown piece type.
  */
-char get_FEN_character(enum PieceType piece_type, enum Color piece_color);
+char fen_piece_char(enum PieceType piece_type, enum Color piece_clr);
 
 
 /**
@@ -23,7 +23,7 @@ char get_FEN_character(enum PieceType piece_type, enum Color piece_color);
  * @param[in]  board Board struct
  * @param[out] fen_str String of FEN about board at least 72 bytes.
  */
-void FEN_only_board(const Board *board, char *fen_str);
+void fen_write_placement(const Board *board, char *fen_str);
 
 
 #endif

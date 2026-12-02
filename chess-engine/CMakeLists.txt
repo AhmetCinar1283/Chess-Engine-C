@@ -65,3 +65,7 @@ add_test(NAME square COMMAND test_square) # passes if the exit code is 0
 add_executable(test_fen tests/test_fen.c)
 target_link_libraries(test_fen PRIVATE engine)
 add_test(NAME fen COMMAND test_fen)
+
+add_executable(test_board tests/test_board.c)
+target_link_libraries(test_board PRIVATE engine)
+add_test(NAME board COMMAND test_board)

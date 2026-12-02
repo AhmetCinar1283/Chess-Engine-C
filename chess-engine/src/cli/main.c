@@ -20,16 +20,16 @@ int main(void)
     Board board = {0};
 
     Board_Settings brd_settings = {0};
-    brd_settings.brd_direction = 1;
+    brd_settings.brd_direction = Color_WHITE;
     brd_settings.fen_str[0] = '\0';
     brd_settings.brd_str[0] = '\0';
 
     board_reset(&board);
     print_board(&board, brd_settings.brd_str, brd_settings.brd_direction);
-    printf("\n, direction -1:\n");
-    print_board(&board, brd_settings.brd_str, -1);
+    printf("direction -1:\n");
+    print_board(&board, brd_settings.brd_str, Color_BLACK);
 
-    FEN_only_board(&board, brd_settings.fen_str);
+    fen_write_placement(&board, brd_settings.fen_str);
     printf("\nFEN: %s\n", brd_settings.fen_str);
     return 0;
 }

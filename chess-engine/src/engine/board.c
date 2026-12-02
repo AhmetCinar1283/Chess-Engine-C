@@ -5,60 +5,47 @@
 
 static const char alphabet[] = "abcdefgh";
 
+static const enum PieceType back_rank[BOARD_W] = {
+    PieceType_ROOK, PieceType_KNIGHT,
+    PieceType_BISHOP, PieceType_QUEEN,
+    PieceType_KING, PieceType_BISHOP,
+    PieceType_KNIGHT, PieceType_ROOK};
+
 void board_reset(Board *board)
 {
     board->side_to_move = Color_WHITE;
 
-    board->squares[0] = PieceType_ROOK * Color_WHITE;
-    board->squares[1] = PieceType_KNIGHT * Color_WHITE;
-    board->squares[2] = PieceType_BISHOP * Color_WHITE;
-    board->squares[3] = PieceType_QUEEN * Color_WHITE;
-    board->squares[4] = PieceType_KING * Color_WHITE;
-    board->squares[5] = PieceType_BISHOP * Color_WHITE;
-    board->squares[6] = PieceType_KNIGHT * Color_WHITE;
-    board->squares[7] = PieceType_ROOK * Color_WHITE;
-
-    for (int i = 8; i < 16; i++)
+    for (int i = 0; i < BOARD_W; i++)
     {
-        board->squares[i] = PieceType_PAWN * Color_WHITE;
-    };
+        // Whites
+        board->squares[i] = back_rank[i] * Color_WHITE;
+        board->squares[i + BOARD_W] = PieceType_PAWN * Color_WHITE;
 
-    for (int i = 16; i < 48; i++)
+        // Blacks
+        board->squares[SQUARE_COUNT-BOARD_W + i] = back_rank[i] * Color_BLACK;
+        board->squares[i + SQUARE_COUNT-(2*BOARD_W)] = PieceType_PAWN * Color_BLACK;
+    }
+
+    for (int i = 2*BOARD_W; i < SQUARE_COUNT-(2*BOARD_W); i++)
     {
         board->squares[i] = PieceType_EMPTY;
-    };
-
-    for (int i = 48; i < 56; i++)
-    {
-        board->squares[i] = PieceType_PAWN * Color_BLACK;
-    };
-
-    board->squares[56] = PieceType_ROOK * Color_BLACK;
-    board->squares[57] = PieceType_KNIGHT * Color_BLACK;
-    board->squares[58] = PieceType_BISHOP * Color_BLACK;
-    board->squares[59] = PieceType_QUEEN * Color_BLACK;
-    board->squares[60] = PieceType_KING * Color_BLACK;
-    board->squares[61] = PieceType_BISHOP * Color_BLACK;
-    board->squares[62] = PieceType_KNIGHT * Color_BLACK;
-    board->squares[63] = PieceType_ROOK * Color_BLACK;
+    }
 }
 
-enum PieceType get_piece_type(int8_t piece)
+enum PieceType piece_type(int8_t piece)
 {
     return abs(piece);
 }
 
-enum Color get_piece_color(int8_t piece)
+enum Color piece_color(int8_t piece)
 {
     return (piece > 0) ? Color_WHITE : (piece < 0) ? Color_BLACK
                                                    : Color_NONE;
 }
 
-int turn_squareLoc_to_idx(const char *loc_str)
+int square_from_name(const char *loc_str)
 {
-    if (loc_str == NULL
-        || loc_str[0] == '\0' || loc_str[1] == '\0'
-        || loc_str[2] != '\0')
+    if (loc_str == NULL || loc_str[0] == '\0' || loc_str[1] == '\0' || loc_str[2] != '\0')
     {
         return -1;
     }
@@ -71,13 +58,13 @@ int turn_squareLoc_to_idx(const char *loc_str)
         return -1;
     }
 
-    int col_i = (int)(pos - alphabet);
-    int row_i = rank_ch - '1';
+    int file = (int)(pos - alphabet);
+    int rank = rank_ch - '1';
 
-    return row_i * BOARD_W + col_i;
+    return square_index(file, rank);
 }
 
-char *turn_squareLoc_to_str(int loc_idx, char *out_str)
+char *square_to_name(int loc_idx, char *out_str)
 {
     if (out_str == NULL || loc_idx < 0 || loc_idx >= SQUARE_COUNT)
     {
@@ -89,4 +76,18 @@ char *turn_squareLoc_to_str(int loc_idx, char *out_str)
     out_str[2] = '\0';
 
     return out_str;
+}
+
+// SQUARE HELPERS
+int square_rank(int sq)
+{
+    return sq / BOARD_W;
+}
+int square_file(int sq)
+{
+    return sq % BOARD_W;
+}
+int square_index(int file, int rank)
+{
+    return rank * BOARD_W + file;
 }

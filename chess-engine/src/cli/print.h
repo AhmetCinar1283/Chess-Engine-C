@@ -9,8 +9,8 @@
  *
  * @param[in]  board     Board
  * @param[out] brd_str   Buffer for the rendered text, at least 182 bytes.
- * @param      direction 1 for white's point of view, -1 for black's.
+ * @param      direction  Color_WHITE for white's point of view, Color_BLACK for black's.
  */
-void print_board(const Board *board, char *brd_str, int direction);
+void print_board(const Board *board, char *brd_str, enum Color direction);
 
 #endif

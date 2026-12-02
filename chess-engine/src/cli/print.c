@@ -4,11 +4,6 @@
 #include "engine/fen.h"
 
 
-#define alphabet "abcdefgh"
-
-
-
-
 /**
  * Screen positions are counted row by row, starting at the top left (0).
  *
@@ -18,56 +13,79 @@
  */
 static int get_directed_index_of_piece(int undirected_index, int direction);
 
-
-
-static int get_directed_index_of_piece(int undirected_index, int direction)
+static int get_directed_index_of_piece(int sq, int direction)
 {
-    int row_i = undirected_index / 8;
-    int col_i = undirected_index % 8;
-    return direction == 1
-               ? (7 - row_i) * 8 + (col_i)
-               : (row_i) * 8 + (7 - col_i);
+    return direction == Color_WHITE ? sq : SQUARE_COUNT - 1 - sq;
 }
 
-
-
-
-void print_board(const Board *board, char *brd_str, int direction)
+void print_board(const Board *board, char *brd_str, enum Color direction)
 {
 
     int poss = 0; // write position
     int notation_space = 3;
-    for (int row_i = 0; row_i < BOARD_H; row_i++)
+    // for (int row_i = 0; row_i < BOARD_H; row_i++)
+    // {
+    //     for (int col_i = -1; col_i < BOARD_W; col_i++) // 1 column for side notation
+    //     {
+
+    //         // Add Side Notations
+    //         if (col_i < 0)
+    //         {
+    //             brd_str[poss++] = direction == 1
+    //                                   ? '0' + 8 - row_i
+    //                                   : '0' + row_i + 1;
+    //             for (int i = 0; i < notation_space; i++)
+    //             {
+    //                 brd_str[poss++] = ' ';
+    //             };
+    //         }
+    //         // Write Board
+    //         else
+    //         {
+    //             int undirected_i = row_i * 8 + col_i;
+    //             int piece_i = get_directed_index_of_piece(undirected_i, direction);
+
+    //             int8_t piece = board->squares[piece_i];
+    //             int p_color = piece_color(piece);
+    //             int p_type = piece_type(piece);
+
+    //             char p_fen_character = fen_piece_char(p_type, p_color);
+
+    //             brd_str[poss++] = p_fen_character;
+    //             brd_str[poss++] = col_i == BOARD_W - 1 ? '\n' : ' ';
+    //         }
+    //     }
+    // }
+
+    for (int row = 0; row < BOARD_H; row++)
     {
-        for (int col_i = -1; col_i < BOARD_W; col_i++) // 1 column for side notation
+        int rank = direction == Color_WHITE
+                       ? BOARD_W - row - 1
+                       : row;
+
+        brd_str[poss++] = '0' + rank + 1;
+
+        for (int i = 0; i < notation_space; i++)
         {
+            brd_str[poss++] = ' ';
+        };
 
-            // Add Side Notations
-            if (col_i < 0)
-            {
-                brd_str[poss++] = direction == 1
-                                      ? '0' + 8 - row_i
-                                      : '0' + row_i + 1;
-                for (int i = 0; i < notation_space; i++)
-                {
-                    brd_str[poss++] = ' ';
-                };
-            }
-            // Write Board
-            else
-            {
-                int undirected_i = row_i * 8 + col_i;
-                int piece_i = get_directed_index_of_piece(undirected_i, direction);
+        for (int col = 0; col < BOARD_W; col++)
+        {
+            int file = direction == Color_WHITE
+                           ? col
+                           : BOARD_H - col - 1;
 
-                int8_t piece = board->squares[piece_i];
-                int p_color = get_piece_color(piece);
-                int p_type = get_piece_type(piece);
+            int piece_i = square_index(file, rank);
 
-                char p_fen_character = get_FEN_character(p_type, p_color);
+            int8_t piece = board->squares[piece_i];
+            enum Color p_color = piece_color(piece);
+            enum PieceType p_type = piece_type(piece);
 
-                brd_str[poss++] = p_fen_character;
-                brd_str[poss++] = col_i == BOARD_W - 1 ? '\n' : ' ';
-            }
+            char p_fen_character = fen_piece_char(p_type, p_color);
+
+            brd_str[poss++] = p_fen_character;
+            brd_str[poss++] = col == BOARD_W - 1 ? '\n' : ' ';
         }
     }
 
@@ -80,9 +98,9 @@ void print_board(const Board *board, char *brd_str, int direction)
 
     for (int i = 0; i < BOARD_W; i++)
     {
-        brd_str[poss++] = direction == 1
-                              ? alphabet[i]
-                              : alphabet[7 - i];
+        brd_str[poss++] = direction == Color_WHITE
+                              ? 'a' + i
+                              : 'h' - i;
         brd_str[poss++] = i == BOARD_W - 1 ? '\n' : ' ';
     }
 

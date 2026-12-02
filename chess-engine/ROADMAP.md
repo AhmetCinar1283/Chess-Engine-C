@@ -44,4 +44,4 @@ Edit freely. Mark the current spot with **← now**.
 - `board_reset` sets the back rank by hand
 - `direction` could be `enum Color`
 - Naming: `turn_squareLoc_to_*` mixes camelCase and snake_case
-- Output buffers: functions like `FEN_only_board` should also take the buffer size and return an error instead of overflowing (Stage 2, C API cleanup)
+- Output buffers: functions like `fen_write_placement` should also take the buffer size and return an error instead of overflowing (Stage 2, C API cleanup)

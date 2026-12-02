@@ -1,3 +1,5 @@
+#undef NDEBUG
+
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>
@@ -19,17 +21,17 @@ int main(void)
     char fen_of_empty_board[20] = "8/8/8/8/8/8/8/8";
     char test_fen[72] = {0};
 
-    FEN_only_board(&board, test_fen);
+    fen_write_placement(&board, test_fen);
     assert(strcmp(test_fen, fen_of_start_position) == 0);
 
     memset(test_fen, 0, sizeof(test_fen));
     spanish_opening(&board);
-    FEN_only_board(&board, test_fen);
+    fen_write_placement(&board, test_fen);
     assert(strcmp(test_fen, fen_of_spanish_opening) == 0);
 
     memset(test_fen, 0, sizeof(test_fen));
     empty_board(&board);
-    FEN_only_board(&board, test_fen);
+    fen_write_placement(&board, test_fen);
     assert(strcmp(test_fen, fen_of_empty_board) == 0);
 
     return 0;

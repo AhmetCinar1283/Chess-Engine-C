@@ -52,7 +52,7 @@ void board_reset(Board *board);
  * @param piece Signed piece value: positive is white, negative is black.
  * @return The color of the piece, Color_NONE for 0.
  */
-enum Color get_piece_color(int8_t piece);
+enum Color piece_color(int8_t piece);
 
 /**
  * @brief Gets the type of an encoded piece.
@@ -62,7 +62,7 @@ enum Color get_piece_color(int8_t piece);
  * @param piece Signed piece value.
  * @return Absolute value of the piece, interpreted as a PieceType.
  */
-enum PieceType get_piece_type(int8_t piece);
+enum PieceType piece_type(int8_t piece);
 
 /**
  * @brief Turn board location string to index
@@ -70,7 +70,7 @@ enum PieceType get_piece_type(int8_t piece);
  * @param loc_str location value "e4", "h3"...
  * @return Index of the square, or -1 for invalid input.
  */
-int turn_squareLoc_to_idx(const char *loc_str);
+int square_from_name(const char *loc_str);
 
 /**
  * @brief Turn board location index to string
@@ -79,7 +79,13 @@ int turn_squareLoc_to_idx(const char *loc_str);
  * @param out_str output buffer of at least 3 bytes
  * @return out_str on success, NULL on invalid input
  */
-char *turn_squareLoc_to_str(int loc_idx, char *out_str);
+char *square_to_name(int loc_idx, char *out_str);
 
+/**
+ * @brief square helpers
+ */
+int square_rank(int sq);              // 0..7  (0 = rank 1)
+int square_file(int sq);              // 0..7  (0 = file a)
+int square_index(int file, int rank);  // file + rank * BOARD_W
 
 #endif

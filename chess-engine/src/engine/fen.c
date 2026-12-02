@@ -4,7 +4,7 @@
 
 
 
-void FEN_only_board(const Board *board, char *fen_str)
+void fen_write_placement(const Board *board, char *fen_str)
 {
     if (fen_str == NULL || board == NULL)
     {
@@ -13,19 +13,19 @@ void FEN_only_board(const Board *board, char *fen_str)
 
     int poss = 0;
 
-    for (int row_i = 0; row_i < BOARD_H; row_i++)
+    for (int rank = BOARD_H-1; rank >= 0; rank--)
     {
-        for (int col_i = 0; col_i < BOARD_W; col_i++)
+        for (int file = 0; file < BOARD_W; file++)
         {
-            int piece_i = (7 - row_i) * 8 + (col_i);
-            enum Color piece_color = get_piece_color(board->squares[piece_i]);
-            enum PieceType piece_type = get_piece_type(board->squares[piece_i]);
+            int sq_i = square_index(file, rank);
+            enum Color p_color = piece_color(board->squares[sq_i]);
+            enum PieceType p_type = piece_type(board->squares[sq_i]);
 
-            fen_str[poss++] = get_FEN_character(piece_type, piece_color);
-            if (col_i == BOARD_W-1 && row_i != BOARD_H - 1)
-            {
-                fen_str[poss++] = '/';
-            }
+            fen_str[poss++] = fen_piece_char(p_type, p_color);
+        }
+        if (rank != 0)
+        {
+            fen_str[poss++] = '/';
         }
     }
 
@@ -58,22 +58,22 @@ void FEN_only_board(const Board *board, char *fen_str)
     fen_str[poss] = '\0';
 }
 
-char get_FEN_character(enum PieceType piece_type, enum Color piece_color)
+char fen_piece_char(enum PieceType piece_type, enum Color piece_clr)
 {
     switch (piece_type)
     {
     case PieceType_PAWN:
-        return (piece_color == Color_WHITE) ? 'P' : 'p';
+        return (piece_clr == Color_WHITE) ? 'P' : 'p';
     case PieceType_KNIGHT:
-        return (piece_color == Color_WHITE) ? 'N' : 'n';
+        return (piece_clr == Color_WHITE) ? 'N' : 'n';
     case PieceType_BISHOP:
-        return (piece_color == Color_WHITE) ? 'B' : 'b';
+        return (piece_clr == Color_WHITE) ? 'B' : 'b';
     case PieceType_ROOK:
-        return (piece_color == Color_WHITE) ? 'R' : 'r';
+        return (piece_clr == Color_WHITE) ? 'R' : 'r';
     case PieceType_QUEEN:
-        return (piece_color == Color_WHITE) ? 'Q' : 'q';
+        return (piece_clr == Color_WHITE) ? 'Q' : 'q';
     case PieceType_KING:
-        return (piece_color == Color_WHITE) ? 'K' : 'k';
+        return (piece_clr == Color_WHITE) ? 'K' : 'k';
     case PieceType_EMPTY:
         return '.';
     }
