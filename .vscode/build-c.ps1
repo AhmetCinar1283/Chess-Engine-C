@@ -1,14 +1,14 @@
 # Builds a C program for debugging in VS Code (used by tasks.json).
 #
-# - Active file is a .c file outside src (tests, experiments):
+# - Active file is a .c file outside chess-engine/src (tests, experiments):
 #   builds that file together with every engine .c file.
 # - Anything else (a file inside src, a header, no file open):
-#   builds the CLI from every .c file in src.
+#   builds the CLI from every .c file in chess-engine/src.
 #
 # New .c files are picked up automatically, no list to maintain.
 param([string]$Active = "")
 
-$root   = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
+$root   = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\chess-engine"))
 $src    = Join-Path $root "src"
 $engine = Join-Path $src "engine"
 $outDir = Join-Path $root "build"
