@@ -21,6 +21,25 @@
                 "kind": "build",
                 "isDefault": true
             }
+        },
+        {
+            "label": "Build C (sanitizers)",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/.vscode/build-c.ps1",
+                "-Active",
+                "${file}",
+                "-Sanitize"
+            ],
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build"
         }
     ]
 }

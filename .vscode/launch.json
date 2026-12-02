@@ -11,6 +11,31 @@
             "MIMode": "gdb",
             "miDebuggerPath": "C:/msys64/ucrt64/bin/gdb.exe",
             "preLaunchTask": "Build C (debug)"
+        },
+        {
+            // Clang + ASan/UBSan build. On a memory error the program stops
+            // inside the sanitizer: click your own function in CALL STACK,
+            // the full report is in DEBUG CONSOLE.
+            "name": "Debug C (sanitizers)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/chess-engine/build/debug-asan.exe",
+            "cwd": "${workspaceFolder}/chess-engine",
+            "stopAtEntry": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/msys64/ucrt64/bin/gdb.exe",
+            "preLaunchTask": "Build C (sanitizers)",
+            "environment": [
+                // The sanitizer runtime DLL lives in clang64/bin.
+                { "name": "PATH", "value": "${env:PATH};C:\\msys64\\clang64\\bin" }
+            ],
+            "setupCommands": [
+                // ASan uses SIGSEGV internally on Windows: let it through silently.
+                { "text": "handle SIGSEGV nostop noprint pass" },
+                // Stop when a sanitizer reports an error.
+                { "text": "set breakpoint pending on" },
+                { "text": "break __sanitizer::Die" }
+            ]
         }
     ]
 }

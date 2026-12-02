@@ -29,8 +29,8 @@ Edit freely. Mark the current spot with **← now**.
 | 6 | Pointers and GDB | done |
 | 7 | struct, const, clean board API | done |
 | 8 | Memory (stack, heap, lifetime) and sanitizers (Clang) | done |
-| 9 | Bitwise operations | **← now** |
-| 10 | Stage review | |
+| 9 | Bitwise operations | |
+| 10 | Stage review | **← now**  |
 
 ## Rules we agreed on
 
