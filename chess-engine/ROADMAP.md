@@ -5,8 +5,8 @@ Edit freely. Mark the current spot with **← now**.
 
 ## Stages
 
-1. **C basics and board**: types, arrays, modules, tests, build system, memory **← now**
-2. **Rules and legal moves**: move generation, make/unmake, FEN parsing, perft, clean C API
+1. **C basics and board**: types, arrays, modules, tests, build system, memory, bitwise ✅
+2. **Rules and legal moves**: move generation, make/unmake, FEN parsing, perft, clean C API **← now**
    - Then: **small two-player Flutter + FFI prototype** (keep scope small)
 3. **Bitboards and performance**
 4. **First AI**: evaluation, minimax / alpha-beta, minimal UCI, time limit
@@ -16,32 +16,40 @@ Edit freely. Mark the current spot with **← now**.
    - 7A: analysis (best moves, evaluation)
    - 7B: explanations (why a move is good or bad)
 
-## Stage 1 lessons
+## Stage 1 (done)
 
-| # | Topic | Status |
-|---|---|---|
-| 0 | Setup: Git, folders, tools | done |
-| 1 | Compile pipeline, GDB basics | done |
-| 2 | Types, enum, switch | done |
-| 3 | Arrays, 1D board, printing, FEN piece placement | done |
-| 4 | Modules (.h / .c), square coordinates, assert tests | done |
-| 5 | CMake and CTest | done |
-| 6 | Pointers and GDB | done |
-| 7 | struct, const, clean board API | done |
-| 8 | Memory (stack, heap, lifetime) and sanitizers (Clang) | done |
-| 9 | Bitwise operations | |
-| 10 | Stage review | **← now**  |
+Setup, compile pipeline, GDB, types, enums, arrays, modules, CMake/CTest, pointers, structs,
+memory and sanitizers, bitwise operations, review.
+**Result:** a board that resets, prints from both sides, writes FEN placement, with 3 test programs.
+
+## Stage 2: Rules and legal moves
+
+**Goal:** the engine knows every chess rule. Give it any position, it lists exactly the legal moves.
+**At the end you have:** a tested move generator (perft-verified) and a small C API Flutter can call.
+
+| # | Topic | You learn | You get | Status |
+|---|---|---|---|---|
+| 1 | Full position state and `Move` | struct design, bit flags | castling rights, en passant, move counters, a `Move` type | done |
+| 2 | FEN parsing (all 6 fields) | string parsing, error codes | load any position from text | **← now** |
+| 3 | Move list, pawns, knights, king | offset tables, board edges | first generated moves | |
+| 4 | Bishops, rooks, queens | ray loops | all normal moves | |
+| 5 | Castling, en passant, promotion | special cases | all moves (pseudo-legal) | |
+| 6 | make / unmake move | saving and restoring state | play moves and take them back | |
+| 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | |
+| 8 | Perft | recursion, testing against known numbers | proof the generator is correct | |
+| 9 | Clean C API | API design, buffer sizes, error codes | `game.h`, ready for FFI | |
+| 10 | Stage review | | | |
+
+*Pseudo-legal:* follows how pieces move, but may leave your own king in check. Lesson 7 filters those out.
 
 ## Rules we agreed on
 
-- Board: `int8_t board[64]`, **a1 = 0**, h8 = 63. Pieces: 0 empty, + white, - black.
+- Board: `int8_t squares[64]`, **a1 = 0**, h8 = 63. Pieces: 0 empty, + white, - black.
+- Use `square_index` / `square_file` / `square_rank` and `BOARD_W` / `BOARD_H`, no raw `8` / `7`.
+- Naming: `module_verb_object`, snake_case (`board_reset`, `fen_write_placement`).
 - The engine never prints. CLI, tests and Flutter use the engine, never the other way around.
-- Tests live in `tests/`, each test file has its own `main`.
+- Tests live in `tests/`, each test file has its own `main` and starts with `#undef NDEBUG`.
 
 ## Open cleanups (do when it fits)
 
-- Hardcoded `8` / `7` in places despite `BOARD_W`
-- `board_reset` sets the back rank by hand
-- `direction` could be `enum Color`
-- Naming: `turn_squareLoc_to_*` mixes camelCase and snake_case
-- Output buffers: functions like `fen_write_placement` should also take the buffer size and return an error instead of overflowing (Stage 2, C API cleanup)
+- Output buffers: functions like `fen_write_placement` should also take the buffer size and return an error instead of overflowing (Stage 2, lesson 9)

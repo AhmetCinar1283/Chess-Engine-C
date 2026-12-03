@@ -14,6 +14,10 @@ static const enum PieceType back_rank[BOARD_W] = {
 void board_reset(Board *board)
 {
     board->side_to_move = Color_WHITE;
+    board->halfmove_clock = 0;
+    board->fullmove_number = 1;
+    board->castling_rights = CASTLE_ALL;
+    board->en_passant_sq = NO_SQUARE;
 
     for (int i = 0; i < BOARD_W; i++)
     {
@@ -47,7 +51,7 @@ int square_from_name(const char *loc_str)
 {
     if (loc_str == NULL || loc_str[0] == '\0' || loc_str[1] == '\0' || loc_str[2] != '\0')
     {
-        return -1;
+        return NO_SQUARE;
     }
 
     const char *pos = strchr(alphabet, loc_str[0]);
@@ -55,7 +59,7 @@ int square_from_name(const char *loc_str)
 
     if (pos == NULL || rank_ch < '1' || rank_ch > '8')
     {
-        return -1;
+        return NO_SQUARE;
     }
 
     int file = (int)(pos - alphabet);

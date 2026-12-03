@@ -31,6 +31,7 @@ endif()
 add_library(engine STATIC
     src/engine/board.c
     src/engine/fen.c
+    src/engine/move.c
     # new engine .c files go here
 )
 
@@ -69,3 +70,7 @@ add_test(NAME fen COMMAND test_fen)
 add_executable(test_board tests/test_board.c)
 target_link_libraries(test_board PRIVATE engine)
 add_test(NAME board COMMAND test_board)
+
+add_executable(test_move tests/test_move.c)
+target_link_libraries(test_move PRIVATE engine)
+add_test(NAME move COMMAND test_move)

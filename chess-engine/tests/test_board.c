@@ -87,7 +87,12 @@ static void test_start_position(void)
     board.side_to_move = Color_BLACK;
     board_reset(&board);
     assert(board.squares[square_from_name("e4")] == PieceType_EMPTY);
+    
     assert(board.side_to_move == Color_WHITE);
+    assert(board.castling_rights == CASTLE_ALL);
+    assert(board.en_passant_sq == NO_SQUARE);
+    assert(board.fullmove_number == 1);
+    assert(board.halfmove_clock == 0);
 }
 
 static void test_piece_helpers(void)

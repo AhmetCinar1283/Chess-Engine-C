@@ -21,14 +21,14 @@ int main(void)
     assert(square_to_name(63, location) == location);
     assert(strcmp(location, "h8") == 0);
 
-    assert(square_from_name(NULL) == -1);
-    assert(square_from_name("") == -1);
-    assert(square_from_name("a") == -1);
-    assert(square_from_name("a33") == -1);
-    assert(square_from_name("E4") == -1);
-    assert(square_from_name("i3") == -1);
-    assert(square_from_name("a9") == -1);
-    assert(square_to_name(-1, location) == NULL);
+    assert(square_from_name(NULL) == NO_SQUARE);
+    assert(square_from_name("") == NO_SQUARE);
+    assert(square_from_name("a") == NO_SQUARE);
+    assert(square_from_name("a33") == NO_SQUARE);
+    assert(square_from_name("E4") == NO_SQUARE);
+    assert(square_from_name("i3") == NO_SQUARE);
+    assert(square_from_name("a9") == NO_SQUARE);
+    assert(square_to_name(NO_SQUARE, location) == NULL);
     assert(square_to_name(SQUARE_COUNT, location) == NULL);
     assert(square_to_name(0, NULL) == NULL);
 
