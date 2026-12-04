@@ -6,7 +6,7 @@
 #include "engine/fen.h"
 #include "engine/board.h"
 
-static bool str_to_int(const char *str, int *number);
+static bool str_to_int(const char *str, int *number, int max_val);
 static bool is_empty_str(char character);
 
 enum FenError fen_format(const Board *board, char *fen_str)
@@ -14,7 +14,7 @@ enum FenError fen_format(const Board *board, char *fen_str)
     // 1. BOARD
     if (fen_str == NULL || board == NULL)
     {
-        return FenError_Invalid_Input;
+        return FenError_NULL_ARG;
         ;
     }
 
@@ -29,7 +29,7 @@ enum FenError fen_format(const Board *board, char *fen_str)
             enum Color p_color = piece_color(board->squares[sq_i]);
             enum PieceType p_type = piece_type(board->squares[sq_i]);
 
-            fen_str[poss++] = fenChar_from_piece(p_type, p_color);
+            fen_str[poss++] = fen_char_from_piece(p_type, p_color);
         }
         if (rank != 0)
         {
@@ -75,7 +75,7 @@ enum FenError fen_format(const Board *board, char *fen_str)
     }
     else
     {
-        return FenError_Invalid_SideToMove;
+        return FenError_SIDE;
     }
     fen_str[poss++] = ' ';
 
@@ -117,7 +117,7 @@ enum FenError fen_format(const Board *board, char *fen_str)
         char sq_name[3];
         if (square_to_name(board->en_passant_sq, sq_name) == NULL)
         {
-            return FenError_Invalid_Square;
+            return FenError_EN_PASSANT;
         }
         fen_str[poss++] = sq_name[0];
         fen_str[poss++] = sq_name[1];
@@ -125,9 +125,9 @@ enum FenError fen_format(const Board *board, char *fen_str)
     fen_str[poss++] = ' ';
 
     // moves
-    if (board->fullmove_number < 1)
+    if (board->fullmove_number <= 0)
     {
-        return FenError_Invalid_MoveCount;
+        return FenError_COUNTERS;
     }
     char halfmove_str[6];
     char fullmove_str[6];
@@ -151,6 +151,10 @@ enum FenError fen_format(const Board *board, char *fen_str)
 
 enum FenError fen_parse(Board *board, const char *fen)
 {
+    if (board == NULL || fen == NULL)
+    {
+        return FenError_NULL_ARG;
+    }
     // 1. Board
     Board temp = *board;
     int fen_len = strlen(fen);
@@ -167,14 +171,13 @@ enum FenError fen_parse(Board *board, const char *fen)
         {
             if (file != BOARD_W || rank < 0)
             {
-                printf("file: %d rank: %d, i: %d, fen[i]: %c", file, rank, i, fen[i]);
-                return FenError_Invalid_Square;
+                return FenError_PLACEMENT;
             }
             file = 0;
             rank -= 1;
             if (rank < 0)
             {
-                return FenError_Out_of_Board;
+                return FenError_PLACEMENT;
             }
         }
 
@@ -184,7 +187,7 @@ enum FenError fen_parse(Board *board, const char *fen)
             int empty_count = fen[i] - '0';
             if ((file + empty_count) > BOARD_W)
             {
-                return FenError_Out_of_Board;
+                return FenError_PLACEMENT;
             }
 
             for (int j = 0; j < empty_count; j++)
@@ -200,9 +203,9 @@ enum FenError fen_parse(Board *board, const char *fen)
         {
             if (file >= BOARD_W)
             {
-                return FenError_Out_of_Board;
+                return FenError_PLACEMENT;
             }
-            int piece = piece_from_fenChar(fen[i]);
+            int piece = fen_piece_from_char(fen[i]);
             if (piece != PieceType_INVALID && piece != PieceType_EMPTY)
             {
                 int piece_i = square_index(file, rank);
@@ -211,20 +214,20 @@ enum FenError fen_parse(Board *board, const char *fen)
             }
             else
             {
-                return FenError_Invalid_Piece;
+                return FenError_PLACEMENT;
             }
         }
 
         i++;
     }
-    if (file > BOARD_W || rank < 0)
+    if (file != BOARD_W || rank != 0)
     {
-        return FenError_Out_of_Board;
+        return FenError_PLACEMENT;
     }
 
     if (!is_empty_str(fen[i]))
     {
-        return FenError_MissingSpace;
+        return FenError_FIELDS;
     };
 
     // 2. side_to_move
@@ -239,12 +242,12 @@ enum FenError fen_parse(Board *board, const char *fen)
     }
     else
     {
-        return FenError_Invalid_SideToMove;
+        return FenError_SIDE;
     }
     ++i;
     if (!is_empty_str(fen[i]))
     {
-        return FenError_MissingSpace;
+        return FenError_FIELDS;
     };
     ++i;
 
@@ -273,13 +276,13 @@ enum FenError fen_parse(Board *board, const char *fen)
         }
         else
         {
-            return FenError_Invalid_Castles; // eklenecek flag'e
+            return FenError_CASTLING;
         }
         i++;
     }
     if (!is_empty_str(fen[i]))
     {
-        return FenError_MissingSpace;
+        return FenError_FIELDS;
     };
 
     // 4. en_passant_sq
@@ -298,20 +301,19 @@ enum FenError fen_parse(Board *board, const char *fen)
         }
         else
         {
-            printf("en_psnt_sq: %d, sq_name: %s\n", en_psnt_sq, sq_name);
-            return FenError_Invalid_Square;
+            return FenError_EN_PASSANT;
         }
     }
     i++;
     if (!is_empty_str(fen[i]))
     {
-        return FenError_MissingSpace;
+        return FenError_FIELDS;
     };
     i++;
 
     // 5. halfmove_clock
     int half_move = 0;
-    bool hm_result = str_to_int(&fen[i], &half_move);
+    bool hm_result = str_to_int(&fen[i], &half_move, UINT16_MAX);
 
     while (fen[i] >= '0' && fen[i] <= '9')
     {
@@ -319,39 +321,39 @@ enum FenError fen_parse(Board *board, const char *fen)
     }
     if (hm_result == false)
     {
-        return FenError_Invalid_MoveCount;
+        return FenError_COUNTERS;
     }
     temp.halfmove_clock = half_move;
     if (!is_empty_str(fen[i]))
     {
-        return FenError_MissingSpace;
+        return FenError_FIELDS;
     };
     i++;
 
     // 6. fullmove_number
     int full_move = 0;
-    bool fm_result = str_to_int(&fen[i], &full_move);
+    bool fm_result = str_to_int(&fen[i], &full_move, UINT16_MAX);
 
     while (fen[i] >= '0' && fen[i] <= '9')
     {
         i++;
     }
-    if (fm_result == false)
+    if (fm_result == false || full_move == 0)
     {
-        return FenError_Invalid_MoveCount;
+        return FenError_COUNTERS;
     }
     temp.fullmove_number = full_move;
 
     if (fen[i] != '\0')
     {
-        return FenError_ToLongFen;
+        return FenError_FIELDS;
     }
 
     *board = temp;
     return FenError_OK;
 }
 
-char fenChar_from_piece(enum PieceType piece_type, enum Color piece_clr)
+char fen_char_from_piece(enum PieceType piece_type, enum Color piece_clr)
 {
     char fen;
 
@@ -392,7 +394,7 @@ char fenChar_from_piece(enum PieceType piece_type, enum Color piece_clr)
     }
 }
 
-int piece_from_fenChar(char str)
+int fen_piece_from_char(char str)
 {
     enum Color color = isupper((unsigned char)str)
                            ? Color_WHITE
@@ -419,9 +421,9 @@ int piece_from_fenChar(char str)
     }
 }
 
-static bool str_to_int(const char *str, int *number)
+static bool str_to_int(const char *str, int *number, int max_val)
 {
-    if (!str || !number)
+    if (!str || !number || max_val < 0)
     {
         return false;
     }
@@ -431,11 +433,16 @@ static bool str_to_int(const char *str, int *number)
 
     while (str[i] >= '0' && str[i] <= '9')
     {
-        result = result * 10 + (str[i] - '0');
+        int digit = str[i] - '0';
+
+        if (result > (max_val - digit) / 10)
+        {
+            return false;
+        }
+        result = result * 10 + digit;
         i++;
     }
 
-    // Hiç rakam okunmadıysa hatalıdır
     if (i == 0)
     {
         return false;

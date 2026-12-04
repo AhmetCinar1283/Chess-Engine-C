@@ -2,18 +2,20 @@
 #define CHESS_ENGINE_FEN_INCLUDED
 #include "engine/board.h"
 
+/**
+ * Result of fen_parse and fen_format.
+ * One code per FEN field, so the caller knows which field is wrong.
+ */
 enum FenError
 {
     FenError_OK = 0,
-    FenError_Invalid_Piece = 1,
-    FenError_Out_of_Board = 2,
-    FenError_Invalid_Square = 3,
-    FenError_Invalid_SideToMove = 4,
-    FenError_Invalid_Castles = 5,
-    FenError_Invalid_MoveCount = 6,
-    FenError_ToLongFen = 7,
-    FenError_Invalid_Input = 8,
-    FenError_MissingSpace = 9,
+    FenError_NULL_ARG,   // board or string pointer is NULL
+    FenError_PLACEMENT,  // field 1: bad piece letter, rank length or rank count
+    FenError_SIDE,       // field 2: not 'w' or 'b'
+    FenError_CASTLING,   // field 3: not '-' or letters from "KQkq"
+    FenError_EN_PASSANT, // field 4: not '-' or a valid square
+    FenError_COUNTERS,   // fields 5-6: not a number, too large, or fullmove 0
+    FenError_FIELDS,     // missing space, missing field or extra text at the end
 };
 
 enum FenChar
@@ -56,7 +58,7 @@ enum FenError fen_parse(Board *board, const char *fen);
  * @return Uppercase letter for white, lowercase otherwise,
  *         '.' for an empty square, '?' for an unknown piece type.
  */
-char fenChar_from_piece(enum PieceType piece_type, enum Color piece_clr);
+char fen_char_from_piece(enum PieceType piece_type, enum Color piece_clr);
 
 
 /**
@@ -65,6 +67,6 @@ char fenChar_from_piece(enum PieceType piece_type, enum Color piece_clr);
  * @param str piece character
  * @return piece type * color
  */
-int piece_from_fenChar(const char str);
+int fen_piece_from_char(const char str);
 
 #endif

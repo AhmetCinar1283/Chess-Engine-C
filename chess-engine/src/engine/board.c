@@ -93,9 +93,5 @@ int square_file(int sq)
 }
 int square_index(int file, int rank)
 {
-    if (rank < 0 || rank > 7 || file < 0 || file > 7)
-    {
-        return NO_SQUARE;
-    }
     return rank * BOARD_W + file;
 }
