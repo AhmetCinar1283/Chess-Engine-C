@@ -46,10 +46,10 @@ memory and sanitizers, bitwise operations, review.
 
 - Board: `int8_t squares[64]`, **a1 = 0**, h8 = 63. Pieces: 0 empty, + white, - black.
 - Use `square_index` / `square_file` / `square_rank` and `BOARD_W` / `BOARD_H`, no raw `8` / `7`.
-- Naming: `module_verb_object`, snake_case (`board_reset`, `fen_write_placement`).
+- Naming: `module_verb_object`, snake_case (`board_reset`, `fen_format`).
 - The engine never prints. CLI, tests and Flutter use the engine, never the other way around.
 - Tests live in `tests/`, each test file has its own `main` and starts with `#undef NDEBUG`.
 
 ## Open cleanups (do when it fits)
 
-- Output buffers: functions like `fen_write_placement` should also take the buffer size and return an error instead of overflowing (Stage 2, lesson 9)
+- Output buffers: functions like `fen_format` should also take the buffer size and return an error instead of overflowing (Stage 2, lesson 9)

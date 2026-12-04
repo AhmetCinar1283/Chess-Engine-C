@@ -4,9 +4,9 @@
 #include "engine/fen.h"
 
 
-void print_board(const Board *board, char *brd_str, enum Color direction)
+void print_board(const Board *board, enum Color direction)
 {
-
+    char brd_str[182];
     int poss = 0; // write position
     int notation_space = 3;
 
@@ -35,7 +35,7 @@ void print_board(const Board *board, char *brd_str, enum Color direction)
             enum Color p_color = piece_color(piece);
             enum PieceType p_type = piece_type(piece);
 
-            char p_fen_character = fen_piece_char(p_type, p_color);
+            char p_fen_character = fenChar_from_piece(p_type, p_color);
 
             brd_str[poss++] = p_fen_character;
             brd_str[poss++] = col == BOARD_W - 1 ? '\n' : ' ';

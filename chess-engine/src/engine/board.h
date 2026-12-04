@@ -17,7 +17,8 @@ enum PieceType
     PieceType_BISHOP = 3,
     PieceType_ROOK = 4,
     PieceType_QUEEN = 5,
-    PieceType_KING = 6
+    PieceType_KING = 6,
+    PieceType_INVALID = PieceType_KING+1,
 };
 enum Color
 {

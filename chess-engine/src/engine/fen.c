@@ -1,19 +1,26 @@
 #include <string.h>
+#include <ctype.h>
+#include <stdio.h>
+#include <stdbool.h>
 
 #include "engine/fen.h"
+#include "engine/board.h"
 
+static bool str_to_int(const char *str, int *number);
 
-
-void fen_write_placement(const Board *board, char *fen_str)
+enum FenError fen_format(const Board *board, char *fen_str)
 {
+    // 1. BOARD
     if (fen_str == NULL || board == NULL)
     {
-        return;
+        return FenError_Invalid_Input;
+        ;
     }
 
+    // write index
     int poss = 0;
 
-    for (int rank = BOARD_H-1; rank >= 0; rank--)
+    for (int rank = BOARD_H - 1; rank >= 0; rank--)
     {
         for (int file = 0; file < BOARD_W; file++)
         {
@@ -21,7 +28,7 @@ void fen_write_placement(const Board *board, char *fen_str)
             enum Color p_color = piece_color(board->squares[sq_i]);
             enum PieceType p_type = piece_type(board->squares[sq_i]);
 
-            fen_str[poss++] = fen_piece_char(p_type, p_color);
+            fen_str[poss++] = fenChar_from_piece(p_type, p_color);
         }
         if (rank != 0)
         {
@@ -55,27 +62,345 @@ void fen_write_placement(const Board *board, char *fen_str)
         fen_str[poss++] = '0' + empty_count;
     }
 
+    // side_to_move
+    fen_str[poss++] = ' ';
+    if (board->side_to_move == Color_WHITE)
+    {
+        fen_str[poss++] = 'w';
+    }
+    else if (board->side_to_move == Color_BLACK)
+    {
+        fen_str[poss++] = 'b';
+    }
+    else
+    {
+        return FenError_Invalid_SideToMove;
+    }
+    fen_str[poss++] = ' ';
+
+    // castles
+    bool added_castle = false;
+    if (board->castling_rights & CASTLE_W_OO)
+    {
+        fen_str[poss++] = 'K';
+        added_castle = true;
+    }
+    if (board->castling_rights & CASTLE_W_OOO)
+    {
+        fen_str[poss++] = 'Q';
+        added_castle = true;
+    }
+    if (board->castling_rights & CASTLE_B_OO)
+    {
+        fen_str[poss++] = 'k';
+        added_castle = true;
+    }
+    if (board->castling_rights & CASTLE_B_OOO)
+    {
+        fen_str[poss++] = 'q';
+        added_castle = true;
+    }
+    if (!added_castle)
+    {
+        fen_str[poss++] = '-';
+    }
+
+    // en_passant
+    if (board->en_passant_sq == NO_SQUARE)
+    {
+        fen_str[poss++] = '-';
+    } else {}
+    fen_str[poss++] = ' ';
+
+    // moves
+    if (board->fullmove_number < 1)
+    {
+        return FenError_Invalid_MoveCount;
+    }
+    char halfmove_str[6];
+    char fullmove_str[6];
+    snprintf(halfmove_str, sizeof(halfmove_str), "%d", board->halfmove_clock);
+    snprintf(fullmove_str, sizeof(fullmove_str), "%d", board->fullmove_number);
+
+    fen_str[poss++] = ' ';
+    for (int i = 0; halfmove_str[i] != '\0'; i++)
+    {
+        fen_str[poss++] = halfmove_str[i];
+    }
+    fen_str[poss++] = ' ';
+    for (int i = 0; fullmove_str[i] != '\0'; i++)
+    {
+        fen_str[poss++] = fullmove_str[i];
+    }
+
     fen_str[poss] = '\0';
+
+    return FenError_OK;
 }
 
-char fen_piece_char(enum PieceType piece_type, enum Color piece_clr)
+enum FenError fen_parse(Board *board, const char *fen)
 {
+    // 1. Board
+    Board temp = *board;
+    int fen_len = strlen(fen);
+
+    int file = 0;
+    int rank = 7;
+
+    int i = 0;
+    while (fen[i] != ' ' && i < fen_len)
+    {
+
+        // if a '/'
+        if (fen[i] == '/')
+        {
+            if (file != BOARD_W || rank < 0)
+            {
+                printf("file: %d rank: %d, i: %d, fen[i]: %c", file, rank, i, fen[i]);
+                return FenError_Invalid_Square;
+            }
+            file = 0;
+            rank -= 1;
+            if (rank < 0)
+            {
+                return FenError_Out_of_Board;
+            }
+        }
+
+        // if a number
+        else if (fen[i] >= '0' && fen[i] <= '9')
+        {
+            int empty_count = fen[i] - 48;
+            if ((file + empty_count) > BOARD_W)
+            {
+                return FenError_Out_of_Board;
+            }
+
+            for (int j = 0; j < empty_count; j++)
+            {
+                temp.squares[square_index(file + j, rank)] = PieceType_EMPTY;
+            }
+
+            file += empty_count;
+        }
+
+        // if a piece
+        else
+        {
+            int piece = piece_from_fenChar(fen[i]);
+            if (piece != PieceType_INVALID && piece != PieceType_EMPTY)
+            {
+                int piece_i = square_index(file, rank);
+                temp.squares[piece_i] = piece;
+                file += 1;
+            }
+            else
+            {
+                return FenError_Invalid_Piece;
+            }
+        }
+
+        i++;
+    }
+
+    // 2. side_to_move
+    int side = fen[++i];
+    if (side == 'w')
+    {
+        temp.side_to_move = Color_WHITE;
+    }
+    else if (side == 'b')
+    {
+        temp.side_to_move = Color_BLACK;
+    }
+    else
+    {
+        return FenError_Invalid_SideToMove;
+    }
+    ++i;
+    ++i;
+
+    // 3. castling_rights
+    temp.castling_rights = 0;
+    while (fen[i] != ' ' && i < fen_len)
+    {
+        if (fen[i] == '-')
+        {
+        }
+        else if (fen[i] == 'K')
+        {
+            temp.castling_rights |= CASTLE_W_OO;
+        }
+        else if (fen[i] == 'Q')
+        {
+            temp.castling_rights |= CASTLE_W_OOO;
+        }
+        else if (fen[i] == 'k')
+        {
+            temp.castling_rights |= CASTLE_B_OO;
+        }
+        else if (fen[i] == 'q')
+        {
+            temp.castling_rights |= CASTLE_B_OOO;
+        }
+        else
+        {
+            return FenError_Invalid_Castles; // eklenecek flag'e
+        }
+        i++;
+    }
+
+    // 4. en_passant_sq
+    if (i < fen_len - 3 && fen[++i] == '-')
+    {
+        temp.en_passant_sq = NO_SQUARE;
+    }
+    else
+    {
+        char sq_name[3] = {fen[i], fen[i + 1], '\0'};
+        int en_psnt_sq = square_from_name(sq_name);
+        if (en_psnt_sq < 64 && en_psnt_sq >= 0)
+        {
+            temp.en_passant_sq = en_psnt_sq;
+            i++;
+        }
+        else
+        {
+            printf("en_psnt_sq: %d, sq_name: %s\n", en_psnt_sq, sq_name);
+            return FenError_Invalid_Square;
+        }
+    }
+    i++;
+    i++;
+
+    // 5. halfmove_clock
+    int half_move = 0;
+    bool hm_result = str_to_int(&fen[i], &half_move);
+
+    while (fen[i] >= '0' && fen[i] <= '9')
+    {
+        i++;
+    }
+    if (hm_result == false)
+    {
+        return FenError_Invalid_MoveCount;
+    }
+    temp.halfmove_clock = half_move;
+    i++;
+
+    // 6. fullmove_number
+    int full_move = 0;
+    bool fm_result = str_to_int(&fen[i], &full_move);
+
+    while (fen[i] >= '0' && fen[i] <= '9')
+    {
+        i++;
+    }
+    if (fm_result == false)
+    {
+        return FenError_Invalid_MoveCount;
+    }
+    temp.fullmove_number = full_move;
+
+    if (fen[i] != '\0')
+    {
+        return FenError_ToLongFen;
+    }
+
+    *board = temp;
+    return FenError_OK;
+}
+
+static bool str_to_int(const char *str, int *number)
+{
+    if (!str || !number)
+    {
+        return false;
+    }
+
+    int i = 0;
+    int result = 0;
+
+    while (str[i] >= '0' && str[i] <= '9')
+    {
+        result = result * 10 + (str[i] - '0');
+        i++;
+    }
+
+    // Hiç rakam okunmadıysa hatalıdır
+    if (i == 0)
+    {
+        return false;
+    }
+
+    *number = result;
+    return true;
+}
+
+char fenChar_from_piece(enum PieceType piece_type, enum Color piece_clr)
+{
+    char fen;
+
     switch (piece_type)
     {
     case PieceType_PAWN:
-        return (piece_clr == Color_WHITE) ? 'P' : 'p';
+        fen = FenChar_PAWN;
+        break;
     case PieceType_KNIGHT:
-        return (piece_clr == Color_WHITE) ? 'N' : 'n';
+        fen = FenChar_KNIGHT;
+        break;
     case PieceType_BISHOP:
-        return (piece_clr == Color_WHITE) ? 'B' : 'b';
+        fen = FenChar_BISHOP;
+        break;
     case PieceType_ROOK:
-        return (piece_clr == Color_WHITE) ? 'R' : 'r';
+        fen = FenChar_ROOK;
+        break;
     case PieceType_QUEEN:
-        return (piece_clr == Color_WHITE) ? 'Q' : 'q';
+        fen = FenChar_QUEEN;
+        break;
     case PieceType_KING:
-        return (piece_clr == Color_WHITE) ? 'K' : 'k';
+        fen = FenChar_KING;
+        break;
     case PieceType_EMPTY:
-        return '.';
+        return FenChar_EMPTY;
+    default:
+        return FenChar_INVALID;
     }
-    return '?';
+
+    switch (piece_clr)
+    {
+    case Color_WHITE:
+        return toupper((unsigned char)fen);
+    case Color_BLACK:
+        return fen;
+    default:
+        return FenChar_INVALID;
+    }
+}
+
+int piece_from_fenChar(char str)
+{
+    enum Color color = isupper((unsigned char)str)
+                           ? Color_WHITE
+                           : Color_BLACK;
+
+    switch (tolower((unsigned char)str))
+    {
+    case FenChar_PAWN:
+        return (int)(PieceType_PAWN * color);
+    case FenChar_KNIGHT:
+        return (int)(PieceType_KNIGHT * color);
+    case FenChar_BISHOP:
+        return (int)(PieceType_BISHOP * color);
+    case FenChar_ROOK:
+        return (int)(PieceType_ROOK * color);
+    case FenChar_QUEEN:
+        return (int)(PieceType_QUEEN * color);
+    case FenChar_KING:
+        return (int)(PieceType_KING * color);
+    case FenChar_EMPTY:
+        return (int)(PieceType_EMPTY);
+    default:
+        return (int)(PieceType_INVALID);
+    }
 }

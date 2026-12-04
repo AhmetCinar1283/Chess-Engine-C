@@ -28,7 +28,7 @@ char *move_to_uci(Move move, char *out)
         move.promotion == PieceType_BISHOP ||
         move.promotion == PieceType_KNIGHT)
     {
-        out[4] = fen_piece_char(move.promotion, Color_BLACK);
+        out[4] = fenChar_from_piece(move.promotion, Color_BLACK);
         out[5] = '\0';
     }
     else if (move.promotion == PieceType_EMPTY)
