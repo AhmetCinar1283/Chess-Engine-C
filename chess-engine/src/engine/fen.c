@@ -7,6 +7,7 @@
 #include "engine/board.h"
 
 static bool str_to_int(const char *str, int *number);
+static bool is_empty_str(char character);
 
 enum FenError fen_format(const Board *board, char *fen_str)
 {
@@ -104,12 +105,23 @@ enum FenError fen_format(const Board *board, char *fen_str)
     {
         fen_str[poss++] = '-';
     }
+    fen_str[poss++] = ' ';
 
     // en_passant
     if (board->en_passant_sq == NO_SQUARE)
     {
         fen_str[poss++] = '-';
-    } else {}
+    }
+    else
+    {
+        char sq_name[3];
+        if (square_to_name(board->en_passant_sq, sq_name) == NULL)
+        {
+            return FenError_Invalid_Square;
+        }
+        fen_str[poss++] = sq_name[0];
+        fen_str[poss++] = sq_name[1];
+    }
     fen_str[poss++] = ' ';
 
     // moves
@@ -122,7 +134,6 @@ enum FenError fen_format(const Board *board, char *fen_str)
     snprintf(halfmove_str, sizeof(halfmove_str), "%d", board->halfmove_clock);
     snprintf(fullmove_str, sizeof(fullmove_str), "%d", board->fullmove_number);
 
-    fen_str[poss++] = ' ';
     for (int i = 0; halfmove_str[i] != '\0'; i++)
     {
         fen_str[poss++] = halfmove_str[i];
@@ -168,9 +179,9 @@ enum FenError fen_parse(Board *board, const char *fen)
         }
 
         // if a number
-        else if (fen[i] >= '0' && fen[i] <= '9')
+        else if (fen[i] > '0' && fen[i] < '9')
         {
-            int empty_count = fen[i] - 48;
+            int empty_count = fen[i] - '0';
             if ((file + empty_count) > BOARD_W)
             {
                 return FenError_Out_of_Board;
@@ -187,6 +198,10 @@ enum FenError fen_parse(Board *board, const char *fen)
         // if a piece
         else
         {
+            if (file >= BOARD_W)
+            {
+                return FenError_Out_of_Board;
+            }
             int piece = piece_from_fenChar(fen[i]);
             if (piece != PieceType_INVALID && piece != PieceType_EMPTY)
             {
@@ -202,6 +217,15 @@ enum FenError fen_parse(Board *board, const char *fen)
 
         i++;
     }
+    if (file > BOARD_W || rank < 0)
+    {
+        return FenError_Out_of_Board;
+    }
+
+    if (!is_empty_str(fen[i]))
+    {
+        return FenError_MissingSpace;
+    };
 
     // 2. side_to_move
     int side = fen[++i];
@@ -218,6 +242,10 @@ enum FenError fen_parse(Board *board, const char *fen)
         return FenError_Invalid_SideToMove;
     }
     ++i;
+    if (!is_empty_str(fen[i]))
+    {
+        return FenError_MissingSpace;
+    };
     ++i;
 
     // 3. castling_rights
@@ -249,6 +277,10 @@ enum FenError fen_parse(Board *board, const char *fen)
         }
         i++;
     }
+    if (!is_empty_str(fen[i]))
+    {
+        return FenError_MissingSpace;
+    };
 
     // 4. en_passant_sq
     if (i < fen_len - 3 && fen[++i] == '-')
@@ -271,6 +303,10 @@ enum FenError fen_parse(Board *board, const char *fen)
         }
     }
     i++;
+    if (!is_empty_str(fen[i]))
+    {
+        return FenError_MissingSpace;
+    };
     i++;
 
     // 5. halfmove_clock
@@ -286,6 +322,10 @@ enum FenError fen_parse(Board *board, const char *fen)
         return FenError_Invalid_MoveCount;
     }
     temp.halfmove_clock = half_move;
+    if (!is_empty_str(fen[i]))
+    {
+        return FenError_MissingSpace;
+    };
     i++;
 
     // 6. fullmove_number
@@ -309,32 +349,6 @@ enum FenError fen_parse(Board *board, const char *fen)
 
     *board = temp;
     return FenError_OK;
-}
-
-static bool str_to_int(const char *str, int *number)
-{
-    if (!str || !number)
-    {
-        return false;
-    }
-
-    int i = 0;
-    int result = 0;
-
-    while (str[i] >= '0' && str[i] <= '9')
-    {
-        result = result * 10 + (str[i] - '0');
-        i++;
-    }
-
-    // Hiç rakam okunmadıysa hatalıdır
-    if (i == 0)
-    {
-        return false;
-    }
-
-    *number = result;
-    return true;
 }
 
 char fenChar_from_piece(enum PieceType piece_type, enum Color piece_clr)
@@ -403,4 +417,35 @@ int piece_from_fenChar(char str)
     default:
         return (int)(PieceType_INVALID);
     }
+}
+
+static bool str_to_int(const char *str, int *number)
+{
+    if (!str || !number)
+    {
+        return false;
+    }
+
+    int i = 0;
+    int result = 0;
+
+    while (str[i] >= '0' && str[i] <= '9')
+    {
+        result = result * 10 + (str[i] - '0');
+        i++;
+    }
+
+    // Hiç rakam okunmadıysa hatalıdır
+    if (i == 0)
+    {
+        return false;
+    }
+
+    *number = result;
+    return true;
+}
+
+static bool is_empty_str(char character)
+{
+    return character == ' ';
 }

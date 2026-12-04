@@ -13,6 +13,7 @@ enum FenError
     FenError_Invalid_MoveCount = 6,
     FenError_ToLongFen = 7,
     FenError_Invalid_Input = 8,
+    FenError_MissingSpace = 9,
 };
 
 enum FenChar

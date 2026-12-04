@@ -30,6 +30,7 @@ int main(void)
         enum FenError format_result = fen_format(&board, test_fen);
         assert(format_result == FenError_OK);
 
+        printf("i: %zu", i);
         printf("fen_tests[i]:   \"%s\"\n", fen_tests[i]);
         printf("test_fen:       \"%s\"\n", test_fen);
         assert(strcmp(fen_tests[i], test_fen) == 0);
