@@ -25,24 +25,23 @@ static const int moverules_of_knight[8][2] = {
     {-2, -1},
 };
 
-static void move_king_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
-static void move_knight_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
+static void move_general_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
 static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
 static void add_move(Move *move, MoveList *movelist);
 
 void movelist_pseudo(const Board *board, MoveList *movelist)
 {
-    memset(movelist, 0, sizeof(*movelist));
+    movelist->count = 0;
     for (int i = 0; i < SQUARE_COUNT; i++)
     {
         switch (board->squares[i] * board->side_to_move)
         {
         case PieceType_KING:
-            move_king_pseudo(board, movelist, i);
+            move_general_pseudo(board, movelist, i, moverules_of_king, sizeof(moverules_of_king) / sizeof(moverules_of_king[0]));
             break;
 
         case PieceType_KNIGHT:
-            move_knight_pseudo(board, movelist, i);
+            move_general_pseudo(board, movelist, i, moverules_of_knight, sizeof(moverules_of_knight) / sizeof(moverules_of_knight[0]));
             break;
 
         case PieceType_PAWN:
@@ -55,15 +54,20 @@ void movelist_pseudo(const Board *board, MoveList *movelist)
     }
 }
 
-static void move_king_pseudo(const Board *board, MoveList *movelist, int current_sq_idx)
+static void move_general_pseudo(
+    const Board *board,
+    MoveList *movelist,
+    int current_sq_idx,
+    const int (*move_rules)[2],
+    int len_rules)
 {
-    int len_rules = sizeof(moverules_of_king) / sizeof(moverules_of_king[0]);
+    int current_file = square_file(current_sq_idx);
+    int current_rank = square_rank(current_sq_idx);
+
     for (int i = 0; i < len_rules; i++)
     {
-        int current_file = square_file(current_sq_idx);
-        int current_rank = square_rank(current_sq_idx);
-        int target_file = current_file + moverules_of_king[i][0];
-        int target_rank = current_rank + moverules_of_king[i][1];
+        int target_file = current_file + move_rules[i][0];
+        int target_rank = current_rank + move_rules[i][1];
 
         if (target_file < 0 || target_file >= BOARD_W ||
             target_rank < 0 || target_rank >= BOARD_H)
@@ -85,67 +89,32 @@ static void move_king_pseudo(const Board *board, MoveList *movelist, int current
     }
 }
 
-static void move_knight_pseudo(const Board *board, MoveList *movelist, int current_sq_idx)
-{
-    int len_rules = sizeof(moverules_of_knight) / sizeof(moverules_of_knight[0]);
-    for (int i = 0; i < len_rules; i++)
-    {
-        int current_file = square_file(current_sq_idx);
-        int current_rank = square_rank(current_sq_idx);
-        int target_file = current_file + moverules_of_knight[i][0];
-        int target_rank = current_rank + moverules_of_knight[i][1];
-
-        if (target_file < 0 || target_file >= BOARD_W ||
-            target_rank < 0 || target_rank >= BOARD_H)
-            continue;
-
-        int target_sq_idx = square_index(target_file, target_rank);
-        int target_sq = board->squares[target_sq_idx];
-
-        if (target_sq * board->side_to_move > 0)
-            continue;
-
-        enum MoveFlags flag = target_sq != 0 ? MoveFlag_CAPTURE : MoveFlag_MOVE;
-        Move new_move = {
-            .from_square = current_sq_idx,
-            .to_square = target_sq_idx,
-            .promotion = PieceType_EMPTY,
-            .flag = flag};
-        add_move(&new_move, movelist);
-    };
-}
-
 static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current_sq_idx)
 {
     bool add_duble_move = true;
-    bool add_lcross_move = true;
-    bool add_rcross_move = true;
 
     // one move
     int delta_rank = board->side_to_move;
 
     int current_file = square_file(current_sq_idx);
     int current_rank = square_rank(current_sq_idx);
-    int target_file = current_file;
-    int target_rank = current_rank + delta_rank;
+    int next_sq_file = current_file;
+    int next_sq_rank = current_rank + delta_rank;
 
-    if (target_rank < 0 || target_rank >= BOARD_H ||
-        target_file < 0 || target_file >= BOARD_W)
+    if (next_sq_rank < 0 || next_sq_rank >= BOARD_H)
     {
-        add_duble_move = false;
-        add_lcross_move = false;
-        add_lcross_move = false;
+        return;
     }
     else
     {
-        int target_sq_idx = square_index(target_file, target_rank);
-        int target_sq = board->squares[target_sq_idx];
+        int next_sq_idx = square_index(next_sq_file, next_sq_rank);
+        int next_sq = board->squares[next_sq_idx];
 
-        if (target_sq == 0)
+        if (next_sq == 0)
         {
             Move move = {
                 .from_square = current_sq_idx,
-                .to_square = target_sq_idx,
+                .to_square = next_sq_idx,
                 .flag = MoveFlag_MOVE,
                 .promotion = PieceType_EMPTY,
             };
@@ -155,41 +124,21 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
             add_duble_move = false;
     }
 
-    // cross capture
-    if (add_lcross_move)
+    // crosses (-1 left, 1 right)
+    for (int df = -1; df <= 1; df += 2)
     {
-        int lcross_target_file = target_file - 1;
-        if (lcross_target_file < 0 || lcross_target_file >= BOARD_W)
-            add_lcross_move = false;
+        int cross_sq_file = next_sq_file - df;
+        if (cross_sq_file < 0 || cross_sq_file >= BOARD_W)
+            continue;
 
-        int lcross_target_sq_idx = square_index(lcross_target_file, target_rank);
-        int lcross_target_sq = board->squares[lcross_target_sq_idx];
-        if (lcross_target_sq * board->side_to_move >= 0)
-            add_lcross_move = false;
+        int cross_sq_idx = square_index(cross_sq_file, next_sq_rank);
+        int cross_sq = board->squares[cross_sq_idx];
+        if ((cross_sq * board->side_to_move) >= 0)
+            continue;
 
         Move move = {
-            .from_square = current_sq_idx,
-            .to_square = lcross_target_sq_idx,
-            .promotion = PieceType_EMPTY,
-            .flag = MoveFlag_CAPTURE,
-        };
-        add_move(&move, movelist);
-    }
-
-    if (add_rcross_move)
-    {
-        int rcross_target_file = target_file + 1;
-        if (rcross_target_file >= BOARD_W || rcross_target_file < 0)
-            add_rcross_move = false;
-
-        int rcross_target_sq_idx = square_index(rcross_target_file, target_rank);
-        int rcross_target_sq = board->squares[rcross_target_sq_idx];
-        if (rcross_target_sq * board->side_to_move >= 0)
-            add_rcross_move = false;
-
-        Move move = {
-            .from_square = current_sq_idx,
-            .to_square = rcross_target_sq_idx,
+            .from_square = (uint8_t)current_sq_idx,
+            .to_square = (uint8_t)cross_sq_idx,
             .promotion = PieceType_EMPTY,
             .flag = MoveFlag_CAPTURE,
         };
@@ -199,7 +148,7 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
     // double move
     if (add_duble_move)
     {
-        int start_rank = board->side_to_move == Color_WHITE ? Color_WHITE : BOARD_H - 2;
+        int start_rank = board->side_to_move == Color_WHITE ? 1 : BOARD_H - 2;
         if ( // if pawn didn't move
             current_rank == start_rank)
         {

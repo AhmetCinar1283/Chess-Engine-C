@@ -122,6 +122,24 @@ static const CountCase count_cases[] = {
      1,
      {"e3e4", NULL},
      {"e3e5"}},
+
+    // Pawn next to the board edge: captures must not read outside squares[]
+    // Promotion comes in lesson 5; these counts will change then.
+    {"pawn h7, capture off the board",
+     "8/7P/8/8/8/8/8/8 w - - 0 1",
+     1,
+     {"h7h8", NULL},
+     {"h7a8"}},
+    {"black pawn a2, capture off the board",
+     "8/8/8/8/8/8/p7/8 b - - 0 1",
+     1,
+     {"a2a1", NULL},
+     {"a2h1"}},
+    {"pawn on last rank",
+     "4P3/8/8/8/8/8/8/8 w - - 0 1",
+     0,
+     {NULL},
+     {NULL}},
 };
 
 // Flag check: find the move, then check its flag.
