@@ -30,7 +30,7 @@ typedef struct Move
  * @brief turn moves to uci string
  * 
  * @param move Move type
- * @param out minimum 6 length string "h7h8q"
+ * @param out minimum 6 length string "h7h8q" (q for promotion moves)
  * @return out on success, NULL for invalid squares or promotion
  */
 char *move_to_uci(Move move, char *out);

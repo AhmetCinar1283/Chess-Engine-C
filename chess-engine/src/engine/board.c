@@ -26,11 +26,11 @@ void board_reset(Board *board)
         board->squares[i + BOARD_W] = PieceType_PAWN * Color_WHITE;
 
         // Blacks
-        board->squares[SQUARE_COUNT-BOARD_W + i] = back_rank[i] * Color_BLACK;
-        board->squares[i + SQUARE_COUNT-(2*BOARD_W)] = PieceType_PAWN * Color_BLACK;
+        board->squares[SQUARE_COUNT - BOARD_W + i] = back_rank[i] * Color_BLACK;
+        board->squares[i + SQUARE_COUNT - (2 * BOARD_W)] = PieceType_PAWN * Color_BLACK;
     }
 
-    for (int i = 2*BOARD_W; i < SQUARE_COUNT-(2*BOARD_W); i++)
+    for (int i = 2 * BOARD_W; i < SQUARE_COUNT - (2 * BOARD_W); i++)
     {
         board->squares[i] = PieceType_EMPTY;
     }

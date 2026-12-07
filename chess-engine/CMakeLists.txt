@@ -32,6 +32,7 @@ add_library(engine STATIC
     src/engine/board.c
     src/engine/fen.c
     src/engine/move.c
+    src/engine/movegen.c
     # new engine .c files go here
 )
 
@@ -74,3 +75,7 @@ add_test(NAME board COMMAND test_board)
 add_executable(test_move tests/test_move.c)
 target_link_libraries(test_move PRIVATE engine)
 add_test(NAME move COMMAND test_move)
+
+add_executable(test_movegen tests/test_movegen.c)
+target_link_libraries(test_movegen PRIVATE engine)
+add_test(NAME movegen COMMAND test_movegen)
