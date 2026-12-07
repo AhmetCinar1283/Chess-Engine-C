@@ -1,5 +1,4 @@
 #include <assert.h>
-#include <string.h>
 
 #include "engine/movegen.h"
 
@@ -25,7 +24,14 @@ static const int moverules_of_knight[8][2] = {
     {-2, -1},
 };
 
-static void move_general_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
+static const int moverules_of_diagonal[4][2] = {
+    {1, 1}, {1, -1}, {-1, -1}, {-1, 1}};
+
+static const int moverules_of_straight[4][2] = {
+    {1, 0}, {0, -1}, {-1, 0}, {0, 1}};
+
+static void move_slider_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
+static void move_const_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
 static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
 static void add_move(Move *move, MoveList *movelist);
 
@@ -37,11 +43,24 @@ void movelist_pseudo(const Board *board, MoveList *movelist)
         switch (board->squares[i] * board->side_to_move)
         {
         case PieceType_KING:
-            move_general_pseudo(board, movelist, i, moverules_of_king, sizeof(moverules_of_king) / sizeof(moverules_of_king[0]));
+            move_const_pseudo(board, movelist, i, moverules_of_king, sizeof(moverules_of_king) / sizeof(moverules_of_king[0]));
             break;
 
         case PieceType_KNIGHT:
-            move_general_pseudo(board, movelist, i, moverules_of_knight, sizeof(moverules_of_knight) / sizeof(moverules_of_knight[0]));
+            move_const_pseudo(board, movelist, i, moverules_of_knight, sizeof(moverules_of_knight) / sizeof(moverules_of_knight[0]));
+            break;
+
+        case PieceType_ROOK:
+            move_slider_pseudo(board, movelist, i, moverules_of_straight, sizeof(moverules_of_straight) / sizeof(moverules_of_straight[0]));
+            break;
+
+        case PieceType_BISHOP:
+            move_slider_pseudo(board, movelist, i, moverules_of_diagonal, sizeof(moverules_of_diagonal) / sizeof(moverules_of_diagonal[0]));
+            break;
+
+        case PieceType_QUEEN:
+            move_slider_pseudo(board, movelist, i, moverules_of_diagonal, sizeof(moverules_of_diagonal) / sizeof(moverules_of_diagonal[0]));
+            move_slider_pseudo(board, movelist, i, moverules_of_straight, sizeof(moverules_of_straight) / sizeof(moverules_of_straight[0]));
             break;
 
         case PieceType_PAWN:
@@ -54,7 +73,7 @@ void movelist_pseudo(const Board *board, MoveList *movelist)
     }
 }
 
-static void move_general_pseudo(
+static void move_const_pseudo(
     const Board *board,
     MoveList *movelist,
     int current_sq_idx,
@@ -86,6 +105,64 @@ static void move_general_pseudo(
             .promotion = PieceType_EMPTY,
             .flag = flag};
         add_move(&new_move, movelist);
+    }
+}
+
+static void move_slider_pseudo(
+    const Board *board,
+    MoveList *movelist,
+    int current_sq_idx,
+    const int (*move_rules)[2],
+    int len_rules)
+{
+    int current_file = square_file(current_sq_idx);
+    int current_rank = square_rank(current_sq_idx);
+
+    for (int rule_idx = 0; rule_idx < len_rules; rule_idx++)
+    {
+        int delta_file = move_rules[rule_idx][0];
+        int delta_rank = move_rules[rule_idx][1];
+
+        int target_file = current_file;
+        int target_rank = current_rank;
+
+        while (true)
+        {
+            target_file += delta_file;
+            target_rank += delta_rank;
+
+            if (target_file < 0 || target_file >= BOARD_W ||
+                target_rank < 0 || target_rank >= BOARD_H)
+                break;
+
+            int target_sq_idx = square_index(target_file, target_rank);
+            int target_sq = board->squares[target_sq_idx];
+
+            int target_relation = target_sq * board->side_to_move;
+            if (target_relation > 0)
+                break;
+            else if (target_relation == 0)
+            {
+                Move move = {
+                    .from_square = (uint8_t)current_sq_idx,
+                    .to_square = (uint8_t)target_sq_idx,
+                    .promotion = PieceType_EMPTY,
+                    .flag = MoveFlag_MOVE,
+                };
+                add_move(&move, movelist);
+            }
+            else
+            {
+                Move move = {
+                    .from_square = (uint8_t)current_sq_idx,
+                    .to_square = (uint8_t)target_sq_idx,
+                    .promotion = PieceType_EMPTY,
+                    .flag = MoveFlag_CAPTURE,
+                };
+                add_move(&move, movelist);
+                break;
+            }
+        }
     }
 }
 

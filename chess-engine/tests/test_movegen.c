@@ -9,9 +9,9 @@
 #include "engine/movegen.h"
 
 /*
- * Lesson 3 only generates pawn, knight and king moves.
- * Positions below avoid bishops, rooks and queens on purpose,
- * so these counts stay correct after lesson 4 too.
+ * Pseudo-legal moves for all pieces except castling, en passant
+ * and promotion (lesson 5). Pieces of the side NOT to move are
+ * never generated, so they only act as blockers or targets.
  */
 
 // Count check: the number of moves, moves that must be there, moves that must not.
@@ -140,6 +140,53 @@ static const CountCase count_cases[] = {
      0,
      {NULL},
      {NULL}},
+
+    // Sliders: bishop, rook, queen
+    {"rook corner",
+     "8/8/8/8/8/8/8/R7 w - - 0 1",
+     14,
+     {"a1a2", "a1b1", "a1a8", "a1h1"},
+     {"a1b2", NULL}},
+    {"bishop center",
+     "8/8/8/8/3B4/8/8/8 w - - 0 1",
+     13,
+     {"d4e5", "d4h8", "d4a1", "d4c3"},
+     {"d4d5", "d4e4", NULL}},
+    {"queen center",
+     "8/8/8/8/3Q4/8/8/8 w - - 0 1",
+     27,
+     {"d4d5", "d4e5", "d4h8", "d4a4"},
+     {"d4e6", "d4c2", NULL}},
+    {"rook h-file (wrap)",
+     "8/8/8/8/7R/8/8/8 w - - 0 1",
+     14,
+     {"h4g4", "h4a4", "h4h8", "h4h1"},
+     {"h4a5", "h4a3", NULL}},
+    {"bishop h-file (wrap)",
+     "8/8/8/8/7B/8/8/8 w - - 0 1",
+     7,
+     {"h4g5", "h4d8", "h4g3", "h4e1"},
+     {"h4a6", "h4a4", NULL}},
+    {"rook stops at capture",
+     "8/8/8/3p4/8/8/8/3R4 w - - 0 1",
+     11,
+     {"d1d2", "d1d5", "d1a1", "d1h1"},
+     {"d1d6", "d1d7", "d1d8"}},
+    {"rook blocked by own piece and capture",
+     "8/8/8/8/8/P7/8/R1p5 w - - 0 1",
+     4,
+     {"a1a2", "a1b1", "a1c1", "a3a4"},
+     {"a1a3", "a1a4", "a1d1"}},
+    {"black queen corner, captures king",
+     "8/8/8/8/8/8/8/q6K b - - 0 1",
+     21,
+     {"a1b1", "a1h1", "a1a8", "a1h8"},
+     {NULL}},
+    {"sliders only, all blocked",
+     "8/8/8/8/8/8/PPPPPPPP/R1BQKB1R w - - 0 1",
+     18,
+     {"a1b1", "h1g1", NULL},
+     {"e1f1", "c1d2", "d1e2"}},
 };
 
 // Flag check: find the move, then check its flag.
@@ -159,6 +206,10 @@ static const FlagCase flag_cases[] = {
     {"8/8/8/8/3N4/8/4r3/8 w - - 0 1", "d4e2", MoveFlag_CAPTURE},
     {"8/8/8/8/3n4/8/4R3/8 b - - 0 1", "d4e2", MoveFlag_CAPTURE},
     {"8/8/8/8/8/8/3p4/4K3 w - - 0 1", "e1d2", MoveFlag_CAPTURE},
+    {"8/8/8/3p4/8/8/8/3R4 w - - 0 1", "d1d4", MoveFlag_MOVE},
+    {"8/8/8/3p4/8/8/8/3R4 w - - 0 1", "d1d5", MoveFlag_CAPTURE},
+    {"8/8/8/8/8/8/8/q6K b - - 0 1", "a1h1", MoveFlag_CAPTURE},
+    {"8/8/8/8/3B4/8/5r2/8 w - - 0 1", "d4f2", MoveFlag_CAPTURE},
 };
 
 // Python's `uci in list`: returns the move with that UCI text, or NULL.

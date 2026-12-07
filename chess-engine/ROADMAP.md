@@ -31,8 +31,8 @@ memory and sanitizers, bitwise operations, review.
 |---|---|---|---|---|
 | 1 | Full position state and `Move` | struct design, bit flags | castling rights, en passant, move counters, a `Move` type | done |
 | 2 | FEN parsing (all 6 fields) | string parsing, error codes | load any position from text | |
-| 3 | Move list, pawns, knights, king | offset tables, board edges | first generated moves | **← now** |
-| 4 | Bishops, rooks, queens | ray loops | all normal moves | |
+| 3 | Move list, pawns, knights, king | offset tables, board edges | first generated moves | |
+| 4 | Bishops, rooks, queens | ray loops | all normal moves | **← now** |
 | 5 | Castling, en passant, promotion | special cases | all moves (pseudo-legal) | |
 | 6 | make / unmake move | saving and restoring state | play moves and take them back | |
 | 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | |
