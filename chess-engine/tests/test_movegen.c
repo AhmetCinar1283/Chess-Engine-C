@@ -9,9 +9,12 @@
 #include "engine/movegen.h"
 
 /*
- * Pseudo-legal moves for all pieces except castling, en passant
- * and promotion (lesson 5). Pieces of the side NOT to move are
- * never generated, so they only act as blockers or targets.
+ * Pseudo-legal moves for all pieces, including castling, en passant
+ * and promotion. Pieces of the side NOT to move are never generated,
+ * so they only act as blockers or targets.
+ *
+ * Every case runs even if an earlier one fails, and each failure is
+ * printed, so one run shows all problems at once.
  */
 
 // Count check: the number of moves, moves that must be there, moves that must not.
@@ -123,18 +126,18 @@ static const CountCase count_cases[] = {
      {"e3e4", NULL},
      {"e3e5"}},
 
-    // Pawn next to the board edge: captures must not read outside squares[]
-    // Promotion comes in lesson 5; these counts will change then.
+    // Pawn next to the board edge: captures must not read outside squares[].
+    // Reaching the last rank means 4 promotion moves, never a plain move.
     {"pawn h7, capture off the board",
      "8/7P/8/8/8/8/8/8 w - - 0 1",
-     1,
-     {"h7h8", NULL},
-     {"h7a8"}},
+     4,
+     {"h7h8q", "h7h8r", "h7h8b", "h7h8n"},
+     {"h7h8", "h7a8q", NULL}},
     {"black pawn a2, capture off the board",
      "8/8/8/8/8/8/p7/8 b - - 0 1",
-     1,
-     {"a2a1", NULL},
-     {"a2h1"}},
+     4,
+     {"a2a1q", "a2a1r", "a2a1b", "a2a1n"},
+     {"a2a1", "a2h1q", NULL}},
     {"pawn on last rank",
      "4P3/8/8/8/8/8/8/8 w - - 0 1",
      0,
@@ -187,6 +190,117 @@ static const CountCase count_cases[] = {
      18,
      {"a1b1", "h1g1", NULL},
      {"e1f1", "c1d2", "d1e2"}},
+
+    // Promotion: 4 moves per target square
+    {"promotion push and capture",
+     "1r6/P7/8/8/8/8/8/8 w - - 0 1",
+     8,
+     {"a7a8q", "a7a8n", "a7b8q", "a7b8n"},
+     {"a7a8", "a7b8", NULL}},
+    {"black promotion push and capture",
+     "8/8/8/8/8/8/1p6/2N5 b - - 0 1",
+     8,
+     {"b2b1q", "b2b1n", "b2c1q", "b2c1r"},
+     {"b2b1", "b2c1", "b2a1q"}},
+    {"promotion blocked",
+     "n7/P7/8/8/8/8/8/8 w - - 0 1",
+     0,
+     {NULL},
+     {"a7a8q", NULL}},
+    {"pawn on 6th rank does not promote",
+     "8/8/4P3/8/8/8/8/8 w - - 0 1",
+     1,
+     {"e6e7", NULL},
+     {"e6e7q", NULL}},
+
+    // En passant: the en passant square is the EMPTY square the pawn moves to
+    {"en passant white",
+     "8/8/8/3pP3/8/8/8/8 w - d6 0 1",
+     2,
+     {"e5e6", "e5d6", NULL},
+     {"e5f6", NULL}},
+    {"en passant black",
+     "8/8/8/8/3pP3/8/8/8 b - e3 0 1",
+     2,
+     {"d4d3", "d4e3", NULL},
+     {"d4c3", NULL}},
+    {"en passant from both sides",
+     "8/8/8/2PpP3/8/8/8/8 w - d6 0 1",
+     4,
+     {"c5c6", "c5d6", "e5e6", "e5d6"},
+     {"c5b6", "e5f6", NULL}},
+    {"en passant only on the right file",
+     "8/8/8/3pPp2/8/8/8/8 w - d6 0 1",
+     2,
+     {"e5e6", "e5d6", NULL},
+     {"e5f6", NULL}},
+    {"en passant square, pawn not next to it",
+     "8/8/8/3p4/8/4P3/8/8 w - d6 0 1",
+     1,
+     {"e3e4", NULL},
+     {"e3d6", "e3d4", NULL}},
+    {"en passant h-file (wrap)",
+     "8/8/8/p6P/8/8/8/8 w - a6 0 1",
+     1,
+     {"h5h6", NULL},
+     {"h5a6", "h5g6", NULL}},
+
+    // Castling: only rights + empty squares for now (attacks come in lesson 7)
+    {"castling both sides white",
+     "8/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+     26,
+     {"e1g1", "e1c1", NULL},
+     {NULL}},
+    {"castling both sides black",
+     "r3k2r/8/8/8/8/8/8/8 b kq - 0 1",
+     26,
+     {"e8g8", "e8c8", NULL},
+     {NULL}},
+    {"no castling rights",
+     "8/8/8/8/8/8/8/R3K2R w - - 0 1",
+     24,
+     {NULL},
+     {"e1g1", "e1c1", NULL}},
+    {"only kingside right",
+     "8/8/8/8/8/8/8/R3K2R w K - 0 1",
+     25,
+     {"e1g1", NULL},
+     {"e1c1", NULL}},
+    {"only queenside right",
+     "8/8/8/8/8/8/8/R3K2R w Q - 0 1",
+     25,
+     {"e1c1", NULL},
+     {"e1g1", NULL}},
+    {"black uses black rights, not white",
+     "r3k2r/8/8/8/8/8/8/8 b KQ - 0 1",
+     24,
+     {NULL},
+     {"e8g8", "e8c8", NULL}},
+    {"white uses white rights, not black",
+     "8/8/8/8/8/8/8/R3K2R w kq - 0 1",
+     24,
+     {NULL},
+     {"e1g1", "e1c1", NULL}},
+    {"queenside blocked on b1, kingside still ok",
+     "8/8/8/8/8/8/8/RN2K2R w KQ - 0 1",
+     25,
+     {"e1g1", NULL},
+     {"e1c1", NULL}},
+    {"black queenside blocked on b8, kingside still ok",
+     "rn2k2r/8/8/8/8/8/8/8 b kq - 0 1",
+     25,
+     {"e8g8", NULL},
+     {"e8c8", NULL}},
+    {"kingside blocked on f1, queenside still ok",
+     "8/8/8/8/8/8/8/R3KB1R w KQ - 0 1",
+     30,
+     {"e1c1", NULL},
+     {"e1g1", NULL}},
+    {"rights but king not on start square",
+     "8/8/8/8/8/8/8/7K w KQ - 0 1",
+     3,
+     {"h1g1", "h1g2", "h1h2", NULL},
+     {"h1b2", "h1f1", NULL}},
 };
 
 // Flag check: find the move, then check its flag.
@@ -210,6 +324,14 @@ static const FlagCase flag_cases[] = {
     {"8/8/8/3p4/8/8/8/3R4 w - - 0 1", "d1d5", MoveFlag_CAPTURE},
     {"8/8/8/8/8/8/8/q6K b - - 0 1", "a1h1", MoveFlag_CAPTURE},
     {"8/8/8/8/3B4/8/5r2/8 w - - 0 1", "d4f2", MoveFlag_CAPTURE},
+    {"8/8/8/8/8/8/8/R3K2R w KQ - 0 1", "e1g1", MoveFlag_CASTLE},
+    {"8/8/8/8/8/8/8/R3K2R w KQ - 0 1", "e1c1", MoveFlag_CASTLE},
+    {"r3k2r/8/8/8/8/8/8/8 b kq - 0 1", "e8g8", MoveFlag_CASTLE},
+    {"1r6/P7/8/8/8/8/8/8 w - - 0 1", "a7a8q", MoveFlag_MOVE},
+    {"1r6/P7/8/8/8/8/8/8 w - - 0 1", "a7b8n", MoveFlag_CAPTURE},
+    // En passant is a capture too: both bits are set.
+    {"8/8/8/3pP3/8/8/8/8 w - d6 0 1", "e5d6", MoveFlag_CAPTURE | MoveFlag_EN_PASSANT},
+    {"8/8/8/8/3pP3/8/8/8 b - e3 0 1", "d4e3", MoveFlag_CAPTURE | MoveFlag_EN_PASSANT},
 };
 
 // Python's `uci in list`: returns the move with that UCI text, or NULL.
@@ -231,6 +353,8 @@ static void generate(const char *fen, MoveList *list)
     movelist_pseudo(&board, list);
 }
 
+static int failures = 0;
+
 static void test_counts(void)
 {
     size_t case_count = sizeof(count_cases) / sizeof(count_cases[0]);
@@ -243,16 +367,30 @@ static void test_counts(void)
         MoveList list = {0};
         generate(test->fen, &list);
 
-        // stderr is not buffered, so this line shows even if an assert stops the program.
-        fprintf(stderr, "%-34s expected %2d, got %2d\n", test->name, test->expected_count, list.count);
-        assert(list.count == test->expected_count);
+        bool ok = list.count == test->expected_count;
+        fprintf(stderr, "%-48s expected %2d, got %2d %s\n",
+                test->name, test->expected_count, list.count, ok ? "" : "<-- FAIL");
+        if (!ok)
+            failures++;
 
         // NULL ends the list: stop there.
         for (size_t k = 0; k < have_len && test->must_have[k] != NULL; k++)
-            assert(find_move(&list, test->must_have[k]) != NULL);
+        {
+            if (find_move(&list, test->must_have[k]) == NULL)
+            {
+                fprintf(stderr, "    missing move: %s\n", test->must_have[k]);
+                failures++;
+            }
+        }
 
         for (size_t k = 0; k < not_len && test->must_not_have[k] != NULL; k++)
-            assert(find_move(&list, test->must_not_have[k]) == NULL);
+        {
+            if (find_move(&list, test->must_not_have[k]) != NULL)
+            {
+                fprintf(stderr, "    unexpected move: %s\n", test->must_not_have[k]);
+                failures++;
+            }
+        }
     }
 }
 
@@ -267,9 +405,17 @@ static void test_flags(void)
         generate(test->fen, &list);
 
         const Move *move = find_move(&list, test->uci);
-        fprintf(stderr, "flag %-6s %s\n", test->uci, move != NULL ? "found" : "MISSING");
-        assert(move != NULL);
-        assert(move->flag == test->flag);
+        if (move == NULL)
+        {
+            fprintf(stderr, "flag %-6s MISSING <-- FAIL\n", test->uci);
+            failures++;
+        }
+        else if (move->flag != test->flag)
+        {
+            fprintf(stderr, "flag %-6s expected %d, got %d <-- FAIL\n",
+                    test->uci, (int)test->flag, (int)move->flag);
+            failures++;
+        }
     }
 }
 
@@ -277,5 +423,7 @@ int main(void)
 {
     test_counts();
     test_flags();
+    fprintf(stderr, "\n%d failure(s)\n", failures);
+    assert(failures == 0);
     return 0;
 }

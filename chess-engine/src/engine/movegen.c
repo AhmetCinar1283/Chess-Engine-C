@@ -34,6 +34,7 @@ static void move_slider_pseudo(const Board *board, MoveList *movelist, int curre
 static void move_const_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
 static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
 static void add_move(Move *move, MoveList *movelist);
+static void move_castles_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
 
 void movelist_pseudo(const Board *board, MoveList *movelist)
 {
@@ -44,6 +45,7 @@ void movelist_pseudo(const Board *board, MoveList *movelist)
         {
         case PieceType_KING:
             move_const_pseudo(board, movelist, i, moverules_of_king, sizeof(moverules_of_king) / sizeof(moverules_of_king[0]));
+            move_castles_pseudo(board, movelist, i);
             break;
 
         case PieceType_KNIGHT:
@@ -201,25 +203,47 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
             add_duble_move = false;
     }
 
-    // crosses (-1 left, 1 right)
+    // crosses and enpassant (-1 left, 1 right)
     for (int df = -1; df <= 1; df += 2)
     {
+        // cross
         int cross_sq_file = next_sq_file - df;
         if (cross_sq_file < 0 || cross_sq_file >= BOARD_W)
             continue;
 
         int cross_sq_idx = square_index(cross_sq_file, next_sq_rank);
         int cross_sq = board->squares[cross_sq_idx];
-        if ((cross_sq * board->side_to_move) >= 0)
-            continue;
+        if ((cross_sq * board->side_to_move) < 0)
+        {
+            Move move = {
+                .from_square = (uint8_t)current_sq_idx,
+                .to_square = (uint8_t)cross_sq_idx,
+                .promotion = PieceType_EMPTY,
+                .flag = MoveFlag_CAPTURE,
+            };
+            add_move(&move, movelist);
+        }
 
-        Move move = {
-            .from_square = (uint8_t)current_sq_idx,
-            .to_square = (uint8_t)cross_sq_idx,
-            .promotion = PieceType_EMPTY,
-            .flag = MoveFlag_CAPTURE,
-        };
-        add_move(&move, movelist);
+        // en passant
+        if (board->en_passant_sq != NO_SQUARE)
+        {
+            int side_rank = square_rank(board->en_passant_sq);
+            int side_file = square_file(board->en_passant_sq);
+
+            if (side_rank == current_rank && side_file == current_file + df)
+            {
+                if (cross_sq == PieceType_EMPTY)
+                {
+                    Move move = {
+                        .from_square = current_sq_idx,
+                        .to_square = cross_sq_idx,
+                        .promotion = PieceType_EMPTY,
+                        .flag = MoveFlag_EN_PASSANT,
+                    };
+                    add_move(&move, movelist);
+                }
+            }
+        }
     }
 
     // double move
@@ -243,6 +267,64 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
                 };
                 add_move(&move, movelist);
             }
+        }
+    }
+}
+
+static void move_castles_pseudo(const Board *board, MoveList *movelist, int current_sq_idx)
+{
+    int current_rank = square_rank(current_sq_idx);
+    int current_file = square_file(current_sq_idx);
+
+    for (int i = -1; i < 2; i += 2)
+    {
+        int s_file = current_file + i;
+        int ss_file = s_file + i;
+        int sss_file = ss_file + i;
+
+
+        int s_sq_idx = square_index(s_file, current_rank);
+        int ss_sq_idx = square_index(ss_file, current_rank);
+        int sss_sq_idx = square_index(sss_file, current_rank);
+
+        int s_sq = board->squares[s_sq_idx];
+        int ss_sq = board->squares[ss_sq_idx];
+        int sss_sq = board->squares[sss_sq_idx];
+
+        if (s_sq != 0 || ss_sq != 0)
+            return;
+
+        if (
+            // if have castle right
+            (i == -1 &&
+             (board->castling_rights & CASTLE_W_OOO ||
+              board->castling_rights & CASTLE_B_OO)) &&
+            // king castle don't need third square
+            (board->side_to_move == Color_BLACK || sss_sq == 0))
+        {
+            Move move = {
+                .from_square = current_sq_idx,
+                .to_square = ss_sq_idx,
+                .promotion = PieceType_EMPTY,
+                .flag = MoveFlag_CASTLE,
+            };
+            add_move(&move, movelist);
+        }
+
+        if (
+            i == 1 &&
+            (board->castling_rights & CASTLE_B_OOO ||
+             board->castling_rights & CASTLE_W_OO) &&
+            // king castle don't need third square
+            (board->side_to_move == Color_WHITE || sss_sq == 0))
+        {
+            Move move = {
+                .from_square = current_sq_idx,
+                .to_square = ss_sq_idx,
+                .promotion = PieceType_EMPTY,
+                .flag = MoveFlag_CASTLE,
+            };
+            add_move(&move, movelist);
         }
     }
 }
