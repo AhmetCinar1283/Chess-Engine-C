@@ -155,7 +155,8 @@ enum FenError fen_parse(Board *board, const char *fen)
     {
         return FenError_NULL_ARG;
     }
-    // 1. Board
+
+    // Board
     Board temp = *board;
     int fen_len = strlen(fen);
 
@@ -260,19 +261,38 @@ enum FenError fen_parse(Board *board, const char *fen)
         }
         else if (fen[i] == 'K')
         {
-            temp.castling_rights |= CASTLE_W_OO;
+            if (
+                temp.squares[square_from_name("e1")] == PieceType_KING * Color_WHITE &&
+                temp.squares[square_from_name("h1")] == PieceType_ROOK * Color_WHITE)
+                temp.castling_rights |= CASTLE_W_OO;
+            else
+                return FenError_CASTLING;
         }
         else if (fen[i] == 'Q')
         {
-            temp.castling_rights |= CASTLE_W_OOO;
+            if (
+                temp.squares[square_from_name("e1")] == PieceType_KING * Color_WHITE &&
+                temp.squares[square_from_name("a1")] == PieceType_ROOK * Color_WHITE)
+                temp.castling_rights |= CASTLE_W_OOO;
+            else
+                return FenError_CASTLING;
         }
         else if (fen[i] == 'k')
         {
-            temp.castling_rights |= CASTLE_B_OO;
+            if (temp.squares[square_from_name("e8")] == PieceType_KING * Color_BLACK &&
+                temp.squares[square_from_name("h8")] == PieceType_ROOK * Color_BLACK)
+                temp.castling_rights |= CASTLE_B_OO;
+            else
+                return FenError_CASTLING;
         }
         else if (fen[i] == 'q')
         {
-            temp.castling_rights |= CASTLE_B_OOO;
+            if (
+                temp.squares[square_from_name("e8")] == PieceType_KING * Color_BLACK &&
+                temp.squares[square_from_name("a8")] == PieceType_ROOK * Color_BLACK)
+                temp.castling_rights |= CASTLE_B_OOO;
+            else
+                return FenError_CASTLING;
         }
         else
         {
@@ -294,15 +314,22 @@ enum FenError fen_parse(Board *board, const char *fen)
     {
         char sq_name[3] = {fen[i], fen[i + 1], '\0'};
         int en_psnt_sq = square_from_name(sq_name);
-        if (en_psnt_sq < 64 && en_psnt_sq >= 0)
-        {
-            temp.en_passant_sq = en_psnt_sq;
-            i++;
-        }
-        else
-        {
+        int enpsnt_rank = square_rank(en_psnt_sq);
+
+        // index and rank control
+        if (en_psnt_sq < 0 || en_psnt_sq >= SQUARE_COUNT ||
+            (temp.side_to_move == Color_WHITE && enpsnt_rank != 5) ||
+            (temp.side_to_move == Color_BLACK && enpsnt_rank != 2))
             return FenError_EN_PASSANT;
-        }
+
+        // square control
+        int enpsnt_target_sq = temp.side_to_move == Color_WHITE ? en_psnt_sq - BOARD_W : en_psnt_sq + BOARD_W;
+        if (enpsnt_target_sq < 0 || enpsnt_target_sq >= SQUARE_COUNT ||
+            temp.squares[en_psnt_sq] != PieceType_EMPTY ||
+            temp.squares[enpsnt_target_sq] != -PieceType_PAWN * temp.side_to_move)
+            return FenError_EN_PASSANT;
+        temp.en_passant_sq = en_psnt_sq;
+        i++;
     }
     i++;
     if (!is_empty_str(fen[i]))

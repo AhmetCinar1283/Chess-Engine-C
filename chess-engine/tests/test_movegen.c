@@ -296,11 +296,6 @@ static const CountCase count_cases[] = {
      30,
      {"e1c1", NULL},
      {"e1g1", NULL}},
-    {"rights but king not on start square",
-     "8/8/8/8/8/8/8/7K w KQ - 0 1",
-     3,
-     {"h1g1", "h1g2", "h1h2", NULL},
-     {"h1b2", "h1f1", NULL}},
 };
 
 // Flag check: find the move, then check its flag.
