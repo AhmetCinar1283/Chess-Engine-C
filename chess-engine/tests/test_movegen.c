@@ -272,12 +272,12 @@ static const CountCase count_cases[] = {
      {"e1c1", NULL},
      {"e1g1", NULL}},
     {"black uses black rights, not white",
-     "r3k2r/8/8/8/8/8/8/8 b KQ - 0 1",
+     "r3k2r/8/8/8/8/8/8/R3K2R b KQ - 0 1",
      24,
      {NULL},
      {"e8g8", "e8c8", NULL}},
     {"white uses white rights, not black",
-     "8/8/8/8/8/8/8/R3K2R w kq - 0 1",
+     "r3k2r/8/8/8/8/8/8/R3K2R w kq - 0 1",
      24,
      {NULL},
      {"e1g1", "e1c1", NULL}},
@@ -367,6 +367,8 @@ static void test_counts(void)
         MoveList list = {0};
         generate(test->fen, &list);
 
+        int failures_before = failures;
+
         bool ok = list.count == test->expected_count;
         fprintf(stderr, "%-48s expected %2d, got %2d %s\n",
                 test->name, test->expected_count, list.count, ok ? "" : "<-- FAIL");
@@ -391,6 +393,10 @@ static void test_counts(void)
                 failures++;
             }
         }
+
+        // Print the FEN of a failing case, ready to paste into a board editor.
+        if (failures > failures_before)
+            fprintf(stderr, "    fen: %s\n", test->fen);
     }
 }
 
@@ -407,13 +413,13 @@ static void test_flags(void)
         const Move *move = find_move(&list, test->uci);
         if (move == NULL)
         {
-            fprintf(stderr, "flag %-6s MISSING <-- FAIL\n", test->uci);
+            fprintf(stderr, "flag %-6s MISSING <-- FAIL\n    fen: %s\n", test->uci, test->fen);
             failures++;
         }
         else if (move->flag != test->flag)
         {
-            fprintf(stderr, "flag %-6s expected %d, got %d <-- FAIL\n",
-                    test->uci, (int)test->flag, (int)move->flag);
+            fprintf(stderr, "flag %-6s expected %d, got %d <-- FAIL\n    fen: %s\n",
+                    test->uci, (int)test->flag, (int)move->flag, test->fen);
             failures++;
         }
     }

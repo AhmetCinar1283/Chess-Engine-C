@@ -33,8 +33,10 @@ static const int moverules_of_straight[4][2] = {
 static void move_slider_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
 static void move_const_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
 static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
-static void add_move(Move *move, MoveList *movelist);
 static void move_castles_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
+
+static void add_pawn_move(MoveList *movelist, int current_sq_idx, int next_sq_idx, enum MoveFlags flag, bool promotion_state);
+static void add_move(Move *move, MoveList *movelist);
 
 void movelist_pseudo(const Board *board, MoveList *movelist)
 {
@@ -179,6 +181,9 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
     int current_rank = square_rank(current_sq_idx);
     int next_sq_file = current_file;
     int next_sq_rank = current_rank + delta_rank;
+    bool promotion_state = (board->side_to_move == Color_WHITE &&
+                            next_sq_rank == BOARD_H - 1) ||
+                           (board->side_to_move == Color_BLACK && next_sq_rank == 0);
 
     if (next_sq_rank < 0 || next_sq_rank >= BOARD_H)
     {
@@ -191,13 +196,8 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
 
         if (next_sq == 0)
         {
-            Move move = {
-                .from_square = current_sq_idx,
-                .to_square = next_sq_idx,
-                .flag = MoveFlag_MOVE,
-                .promotion = PieceType_EMPTY,
-            };
-            add_move(&move, movelist);
+            add_pawn_move(movelist,
+                          current_sq_idx, next_sq_idx, MoveFlag_MOVE, promotion_state);
         }
         else
             add_duble_move = false;
@@ -207,7 +207,7 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
     for (int df = -1; df <= 1; df += 2)
     {
         // cross
-        int cross_sq_file = next_sq_file - df;
+        int cross_sq_file = current_file + df;
         if (cross_sq_file < 0 || cross_sq_file >= BOARD_W)
             continue;
 
@@ -215,22 +215,21 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
         int cross_sq = board->squares[cross_sq_idx];
         if ((cross_sq * board->side_to_move) < 0)
         {
-            Move move = {
-                .from_square = (uint8_t)current_sq_idx,
-                .to_square = (uint8_t)cross_sq_idx,
-                .promotion = PieceType_EMPTY,
-                .flag = MoveFlag_CAPTURE,
-            };
-            add_move(&move, movelist);
+            add_pawn_move(
+                movelist,
+                current_sq_idx,
+                cross_sq_idx,
+                MoveFlag_CAPTURE,
+                promotion_state);
         }
 
         // en passant
         if (board->en_passant_sq != NO_SQUARE)
         {
-            int side_rank = square_rank(board->en_passant_sq);
-            int side_file = square_file(board->en_passant_sq);
+            // int side_rank = current_rank;
+            int side_file = current_file + df;
 
-            if (side_rank == current_rank && side_file == current_file + df)
+            if (side_file == square_file(board->en_passant_sq) && next_sq_rank == square_rank(board->en_passant_sq))
             {
                 if (cross_sq == PieceType_EMPTY)
                 {
@@ -238,7 +237,7 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
                         .from_square = current_sq_idx,
                         .to_square = cross_sq_idx,
                         .promotion = PieceType_EMPTY,
-                        .flag = MoveFlag_EN_PASSANT,
+                        .flag = MoveFlag_EN_PASSANT | MoveFlag_CAPTURE,
                     };
                     add_move(&move, movelist);
                 }
@@ -271,10 +270,39 @@ static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current
     }
 }
 
+static void add_pawn_move(MoveList *movelist, int current_sq_idx, int next_sq_idx, enum MoveFlags flag, bool promotion_state)
+{
+    Move move = {
+        .from_square = current_sq_idx,
+        .to_square = next_sq_idx,
+        .flag = flag};
+    if (promotion_state)
+    {
+        for (enum PieceType i = PieceType_KNIGHT; i <= PieceType_QUEEN; i++)
+        {
+            move.promotion = i;
+            add_move(&move, movelist);
+        }
+    }
+    else
+    {
+        move.promotion = PieceType_EMPTY;
+        add_move(&move, movelist);
+    }
+}
+
 static void move_castles_pseudo(const Board *board, MoveList *movelist, int current_sq_idx)
 {
     int current_rank = square_rank(current_sq_idx);
     int current_file = square_file(current_sq_idx);
+
+    uint8_t rights = board->castling_rights;
+    bool oo = (board->side_to_move == Color_WHITE)
+                  ? (rights & CASTLE_W_OO) != 0
+                  : (rights & CASTLE_B_OO) != 0;
+    bool ooo = (board->side_to_move == Color_WHITE)
+                   ? (rights & CASTLE_W_OOO) != 0
+                   : (rights & CASTLE_B_OOO) != 0;
 
     for (int i = -1; i < 2; i += 2)
     {
@@ -282,6 +310,8 @@ static void move_castles_pseudo(const Board *board, MoveList *movelist, int curr
         int ss_file = s_file + i;
         int sss_file = ss_file + i;
 
+        if (sss_file < 0 || sss_file >= BOARD_W)
+            return;
 
         int s_sq_idx = square_index(s_file, current_rank);
         int ss_sq_idx = square_index(ss_file, current_rank);
@@ -292,15 +322,11 @@ static void move_castles_pseudo(const Board *board, MoveList *movelist, int curr
         int sss_sq = board->squares[sss_sq_idx];
 
         if (s_sq != 0 || ss_sq != 0)
-            return;
+            continue;
 
         if (
             // if have castle right
-            (i == -1 &&
-             (board->castling_rights & CASTLE_W_OOO ||
-              board->castling_rights & CASTLE_B_OO)) &&
-            // king castle don't need third square
-            (board->side_to_move == Color_BLACK || sss_sq == 0))
+            i == -1 && sss_sq == 0 && ooo)
         {
             Move move = {
                 .from_square = current_sq_idx,
@@ -312,11 +338,7 @@ static void move_castles_pseudo(const Board *board, MoveList *movelist, int curr
         }
 
         if (
-            i == 1 &&
-            (board->castling_rights & CASTLE_B_OOO ||
-             board->castling_rights & CASTLE_W_OO) &&
-            // king castle don't need third square
-            (board->side_to_move == Color_WHITE || sss_sq == 0))
+            i == 1 && oo)
         {
             Move move = {
                 .from_square = current_sq_idx,
