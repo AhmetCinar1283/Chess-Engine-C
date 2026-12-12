@@ -42,8 +42,8 @@ memory and sanitizers, bitwise operations, review.
 | 2 | FEN parsing (all 6 fields) | string parsing, error codes | load any position from text | done |
 | 3 | Move list, pawns, knights, king | offset tables, board edges | first generated moves | done |
 | 4 | Bishops, rooks, queens | ray loops | all normal moves | done |
-| 5 | Castling, en passant, promotion | special cases | all moves (pseudo-legal) | **← now** |
-| 6 | make / unmake move | saving and restoring state | play moves and take them back | |
+| 5 | Castling, en passant, promotion | special cases | all moves (pseudo-legal) | done |
+| 6 | make / unmake move | saving and restoring state | play moves and take them back | **← now** |
 | 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | |
 | 8 | Perft | recursion, testing against known numbers | proof the generator is correct | |
 | 9 | Clean C API | API design, buffer sizes, error codes | `game.h`, ready for FFI | |
