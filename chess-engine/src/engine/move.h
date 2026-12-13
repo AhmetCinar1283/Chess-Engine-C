@@ -28,12 +28,11 @@ typedef struct Move
 typedef struct Undo
 {
     uint16_t halfmove_clock;
-    uint16_t fullmove_number;
     uint8_t castling_rights;
 
     int8_t capture_sq;
     int8_t en_passant_sq;
-    enum PieceType capture_piece;
+    int8_t capture_piece;
 } Undo;
 
 /**

@@ -79,3 +79,7 @@ add_test(NAME move COMMAND test_move)
 add_executable(test_movegen tests/test_movegen.c)
 target_link_libraries(test_movegen PRIVATE engine)
 add_test(NAME movegen COMMAND test_movegen)
+
+add_executable(test_makemove tests/test_makemove.c)
+target_link_libraries(test_makemove PRIVATE engine)
+add_test(NAME makemove COMMAND test_makemove)
