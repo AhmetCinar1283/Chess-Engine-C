@@ -43,8 +43,8 @@ memory and sanitizers, bitwise operations, review.
 | 3 | Move list, pawns, knights, king | offset tables, board edges | first generated moves | done |
 | 4 | Bishops, rooks, queens | ray loops | all normal moves | done |
 | 5 | Castling, en passant, promotion | special cases | all moves (pseudo-legal) | done |
-| 6 | make / unmake move | saving and restoring state | play moves and take them back | **← now** |
-| 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | |
+| 6 | make / unmake move | saving and restoring state | play moves and take them back | done |
+| 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | **← now** |
 | 8 | Perft | recursion, testing against known numbers | proof the generator is correct | |
 | 9 | Clean C API | API design, buffer sizes, error codes | `game.h`, ready for FFI | |
 | 10 | Stage review | | | |

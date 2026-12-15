@@ -20,4 +20,12 @@ typedef struct MoveList {
 void movelist_pseudo(const Board *board, MoveList *movelist);
 
 
+/**
+ * @brief filter moves to pseudo moves to legal moves
+ * 
+ * @param board board entity
+ * @param pseudo_moves list of pseudo moves
+ */
+void movelist_legal(const Board *board, MoveList *movelist);
+
 #endif

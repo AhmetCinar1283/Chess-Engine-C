@@ -1,42 +1,31 @@
 #include <assert.h>
 
 #include "engine/movegen.h"
+#include "engine/piece_moves.h"
 
-static const int moverules_of_king[8][2] = {
-    {-1, -1},
-    {-1, 0},
-    {-1, 1},
-    {0, -1},
-    {0, 1},
-    {1, -1},
-    {1, 0},
-    {1, 1},
-};
-
-static const int moverules_of_knight[8][2] = {
-    {-2, 1},
-    {-1, 2},
-    {1, 2},
-    {2, 1},
-    {2, -1},
-    {1, -2},
-    {-1, -2},
-    {-2, -1},
-};
-
-static const int moverules_of_diagonal[4][2] = {
-    {1, 1}, {1, -1}, {-1, -1}, {-1, 1}};
-
-static const int moverules_of_straight[4][2] = {
-    {1, 0}, {0, -1}, {-1, 0}, {0, 1}};
-
-static void move_slider_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
-static void move_const_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int (*move_rules)[2], int len_rules);
+static void move_slider_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int8_t (*move_rules)[2], int len_rules);
+static void move_const_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int8_t (*move_rules)[2], int len_rules);
 static void move_pawn_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
 static void move_castles_pseudo(const Board *board, MoveList *movelist, int current_sq_idx);
 
 static void add_pawn_move(MoveList *movelist, int current_sq_idx, int next_sq_idx, enum MoveFlags flag, bool promotion_state);
 static void add_move(Move *move, MoveList *movelist);
+
+
+void movelist_legal(const Board *board, MoveList *movelist)
+{
+    /**
+     * for move in movelist:
+     *      1. make move
+     * 
+     *      2. check if it is legal
+     * 
+     *      3. delete move if it's not legal
+     * 
+     *      4. undo and check next move
+     * 
+     */
+}
 
 void movelist_pseudo(const Board *board, MoveList *movelist)
 {
@@ -81,7 +70,7 @@ static void move_const_pseudo(
     const Board *board,
     MoveList *movelist,
     int current_sq_idx,
-    const int (*move_rules)[2],
+    const int8_t (*move_rules)[2],
     int len_rules)
 {
     int current_file = square_file(current_sq_idx);
@@ -116,7 +105,7 @@ static void move_slider_pseudo(
     const Board *board,
     MoveList *movelist,
     int current_sq_idx,
-    const int (*move_rules)[2],
+    const int8_t (*move_rules)[2],
     int len_rules)
 {
     int current_file = square_file(current_sq_idx);

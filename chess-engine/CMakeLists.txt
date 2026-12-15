@@ -33,6 +33,9 @@ add_library(engine STATIC
     src/engine/fen.c
     src/engine/move.c
     src/engine/movegen.c
+    src/engine/attack.c
+    src/engine/game.c
+    src/engine/piece_moves.c
     # new engine .c files go here
 )
 
@@ -83,3 +86,11 @@ add_test(NAME movegen COMMAND test_movegen)
 add_executable(test_makemove tests/test_makemove.c)
 target_link_libraries(test_makemove PRIVATE engine)
 add_test(NAME makemove COMMAND test_makemove)
+
+add_executable(test_attack tests/test_attack.c)
+target_link_libraries(test_attack PRIVATE engine)
+add_test(NAME attack COMMAND test_attack)
+
+add_executable(test_game tests/test_game.c)
+target_link_libraries(test_game PRIVATE engine)
+add_test(NAME game COMMAND test_game)
