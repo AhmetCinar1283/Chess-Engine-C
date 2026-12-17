@@ -16,6 +16,7 @@ enum FenError
     FenError_EN_PASSANT, // field 4: not '-' or a valid square
     FenError_COUNTERS,   // fields 5-6: not a number, too large, or fullmove 0
     FenError_FIELDS,     // missing space, missing field or extra text at the end
+    FenError_POSITIONAL  // impossible position in legaly
 };
 
 enum FenChar

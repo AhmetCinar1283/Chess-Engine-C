@@ -27,18 +27,22 @@ void movelist_legal(const Board *board, MoveList *movelist)
      *      4. undo and check next move
      *
      */
-    enum Color mover = board->side_to_move;
-    int8_t king_idx = find_king(board, mover);
-    bool is_king_attacked = is_square_attacked(board, king_idx, mover);
-    Undo *undo;
+    Board temp = *board;
+    movelist_pseudo(board, movelist);
+
+    enum Color mover = temp.side_to_move;
+    bool is_king_attacked = in_check(&temp, mover);
+    Undo undo;
 
     int n = 0; // index to write movelist.moves
     for (int i = 0; i < movelist->count; i++)
     {
-        // before make
         Move move = movelist->moves[i];
-        if (move.flag & MoveFlag_CASTLE && !is_king_attacked)
+        if (move.flag & MoveFlag_CASTLE)
         {
+            if (is_king_attacked)
+                continue;
+
             // check castle squares
             int8_t delta_file = square_file(move.to_square) - square_file(move.from_square) > 0 ? 1 : -1;
             int8_t check_sq_idx = sq_to_sq(move.from_square, delta_file, 0);
@@ -46,7 +50,7 @@ void movelist_legal(const Board *board, MoveList *movelist)
 
             while (check_sq_idx != NO_SQUARE && check_sq_idx != move.to_square)
             {
-                if (is_square_attacked(board, check_sq_idx, mover))
+                if (is_square_attacked(&temp, check_sq_idx, mover))
                 {
                     is_attacked = true;
                     break;
@@ -57,14 +61,13 @@ void movelist_legal(const Board *board, MoveList *movelist)
                 continue;
         }
 
-        move_make(board, move, undo);
+        move_make(&temp, move, &undo);
 
         // check if king is under attack
-        if (is_square_attacked(board, move.to_square, mover))
-            continue;
+        if (!in_check(&temp, mover))
+            movelist->moves[n++] = move;
 
-        unmake_move(board, move, *undo);
-        movelist->moves[n++] = move;
+        unmake_move(&temp, move, undo);
     }
     movelist->count = n;
 }

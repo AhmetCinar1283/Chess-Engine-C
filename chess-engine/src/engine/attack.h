@@ -8,10 +8,10 @@
  * 
  * @param board board
  * @param sq_idx the square which will be checked
- * @param color color !!(VERY IMPORTANT opposite to enemy)!! 
+ * @param defender_color color !!(VERY IMPORTANT opposite to enemy)!! 
  * @return True/False if is on the attack
  */
-bool is_square_attacked(const Board *board, int8_t sq_idx, enum Color color);
+bool is_square_attacked(const Board *board, int8_t sq_idx, enum Color defender_color);
 
 /**
  * @brief find square index of king

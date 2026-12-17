@@ -5,6 +5,7 @@
 
 #include "engine/fen.h"
 #include "engine/board.h"
+#include "engine/attack.h"
 
 static bool str_to_int(const char *str, int *number, int max_val);
 static bool is_empty_str(char character);
@@ -375,6 +376,40 @@ enum FenError fen_parse(Board *board, const char *fen)
     {
         return FenError_FIELDS;
     }
+
+    // Positional Controls
+    int8_t w_king_idx = NO_SQUARE;
+    int8_t b_king_idx = NO_SQUARE;
+
+    for (int i = 0; i < SQUARE_COUNT; i++)
+    {
+        int8_t piece = temp.squares[i];
+        if (piece_type(piece) == PieceType_KING)
+        {
+            enum Color clr = piece_color(piece);
+            if (clr == Color_WHITE)
+            {
+                if (w_king_idx != NO_SQUARE)
+                    return FenError_POSITIONAL;
+                w_king_idx = i;
+            }
+            else
+            {
+                if (b_king_idx != NO_SQUARE)
+                    return FenError_POSITIONAL;
+                b_king_idx = i;
+            }
+        }
+    }
+    // if opponents's king is under attack
+    if (w_king_idx == NO_SQUARE ||
+        b_king_idx == NO_SQUARE ||
+        is_square_attacked(&temp,
+                           temp.side_to_move == Color_WHITE
+                               ? b_king_idx
+                               : w_king_idx,
+                           -temp.side_to_move))
+        return FenError_POSITIONAL;
 
     *board = temp;
     return FenError_OK;

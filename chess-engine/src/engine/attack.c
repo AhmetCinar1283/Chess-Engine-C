@@ -1,11 +1,11 @@
 #include "engine/attack.h"
 #include "engine/piece_moves.h"
 
-bool is_square_attacked(const Board *board, int8_t sq_idx, enum Color color)
+bool is_square_attacked(const Board *board, int8_t sq_idx, enum Color defender_color)
 {
-    int8_t enemy_color = color * -1;
+    int8_t enemy_color = -defender_color;
     // 1. check arround (for king and pawn)
-    for (int8_t i = 0; i < sizeof(moverules_of_king) / sizeof(moverules_of_king[0]); i++)
+    for (size_t i = 0; i < sizeof(moverules_of_king) / sizeof(moverules_of_king[0]); i++)
     {
         int8_t delta_file = moverules_of_king[i][0];
         int8_t delta_rank = moverules_of_king[i][1];
@@ -22,8 +22,8 @@ bool is_square_attacked(const Board *board, int8_t sq_idx, enum Color color)
             {
                 return true;
             }
-            if ((enemy_color == Color_WHITE && delta_rank == -1 && delta_file != 0) ||
-                (enemy_color == Color_BLACK && (delta_rank == 1 && delta_file != 0)))
+            if ((enemy_color == Color_WHITE && delta_rank == -1 && delta_file != 0 && piece_color(check_sq) == enemy_color && piece_type(check_sq) == PieceType_PAWN) ||
+                (enemy_color == Color_BLACK && delta_rank == 1 && delta_file != 0 && piece_color(check_sq) == enemy_color && piece_type(check_sq) == PieceType_PAWN))
             {
                 return true;
             }
@@ -31,7 +31,7 @@ bool is_square_attacked(const Board *board, int8_t sq_idx, enum Color color)
     }
 
     // 2. check L moves (for knight)
-    for (int8_t i = 0; i < sizeof(moverules_of_knight) / sizeof(moverules_of_knight[0]); i++)
+    for (size_t i = 0; i < sizeof(moverules_of_knight) / sizeof(moverules_of_knight[0]); i++)
     {
         int8_t delta_file = moverules_of_knight[i][0];
         int8_t delta_rank = moverules_of_knight[i][1];
@@ -89,15 +89,11 @@ bool is_square_attacked(const Board *board, int8_t sq_idx, enum Color color)
             }
         }
     }
+    return false;
 }
 
 int8_t find_king(const Board *board, enum Color color)
 {
-    /**
-     * for square_idx, square_piece in board.squares:
-     *      square_piece == PieceType_KING and Color == color
-     *      return square_idx
-     */
     for (int8_t i = 0; i < SQUARE_COUNT; i++)
     {
         int8_t current_sq = board->squares[i];
@@ -112,22 +108,8 @@ int8_t find_king(const Board *board, enum Color color)
 
 bool in_check(const Board *board, enum Color color)
 {
-    /**
-     * 1. find king
-     * king_sq_idx = find_king(board, color)
-     *
-     * 2. check if it is under attack
-     * is_check = is_square_is_attacked(king_sq_idx, color * -1)
-     *
-     * return is_check
-     */
-    int8_t kingWhite_sq_idx = find_king(board, Color_WHITE);
-    int8_t kingBlack_sq_idx = find_king(board, Color_BLACK);
-
-    bool is_check = (is_square_attacked(board,
-                                        kingWhite_sq_idx,
-                                        Color_WHITE) ||
-                     is_square_attacked(board,
-                                        kingBlack_sq_idx,
-                                        Color_BLACK));
+    int8_t kingWhite_sq_idx = find_king(board, color);
+    return is_square_attacked(board,
+                              kingWhite_sq_idx,
+                              color);
 }

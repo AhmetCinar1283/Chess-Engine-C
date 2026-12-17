@@ -91,6 +91,10 @@ add_executable(test_attack tests/test_attack.c)
 target_link_libraries(test_attack PRIVATE engine)
 add_test(NAME attack COMMAND test_attack)
 
+add_executable(test_legal tests/test_legal.c)
+target_link_libraries(test_legal PRIVATE engine)
+add_test(NAME legal COMMAND test_legal)
+
 add_executable(test_game tests/test_game.c)
 target_link_libraries(test_game PRIVATE engine)
 add_test(NAME game COMMAND test_game)

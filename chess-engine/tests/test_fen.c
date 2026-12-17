@@ -44,6 +44,8 @@ static const char *error_name(enum FenError error)
         return "COUNTERS";
     case FenError_FIELDS:
         return "FIELDS";
+    case FenError_POSITIONAL:
+        return "POSITIONAL";
     }
     return "?";
 }
@@ -76,19 +78,21 @@ static const GoodFen good_fens[] = {
     {"q with no h8 rook", "r3k3/8/8/8/8/8/8/4K3 b q - 0 1"},
 
     // En passant
-    {"en passant for black", "8/8/8/8/3pP3/8/8/8 b - e3 0 1"},
-    {"en passant on a-file", "8/8/8/pP6/8/8/8/8 w - a6 0 1"},
-    {"en passant on h-file", "8/8/8/8/6pP/8/8/8 b - h3 0 1"},
+    {"en passant for black", "k6K/8/8/8/3pP3/8/8/8 b - e3 0 1"},
+    {"en passant on a-file", "7K/8/8/pP6/8/8/8/7k w - a6 0 1"},
+    {"en passant on h-file", "K7/8/8/8/6pP/8/8/k7 b - h3 0 1"},
 
     // Not real chess, but the engine can work with them: must parse
-    {"empty board", "8/8/8/8/8/8/8/8 w - - 0 1"},
-    {"no kings", "8/8/8/8/3N4/8/8/8 w - - 0 1"},
-    {"pawn on last rank", "4P3/8/8/8/8/8/8/p7 w - - 0 1"},
+    {"pawn on last rank", "k3P2K/8/8/8/8/8/8/p7 w - - 0 1"},
     {"four bishops", "4k3/8/8/8/8/8/8/BBBBK3 w - - 0 1"},
 
     // Counters
-    {"counters at max", "8/8/8/8/8/8/8/8 w - - 65535 65535"},
+    {"counters at max", "k6K/8/8/8/8/8/8/8 w - - 65535 65535"},
     {"halfmove 100", "8/8/8/8/8/8/8/4K2k b - - 100 80"},
+
+    // Side to move may be in check (or mated): only the other side may not
+    {"side to move in check", "4k3/8/8/8/8/8/8/4r1K1 w - - 0 1"},
+    {"checkmate position", "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1"},
 };
 
 static void test_round_trip(void)
@@ -176,7 +180,7 @@ static const FieldCase field_cases[] = {
      Color_WHITE, 0, NULL, 0, 1,
      {{NULL, 0}}},
     {"en passant d6 for white",
-     "8/8/8/3pP3/8/8/8/8 w - d6 0 1",
+     "k6K/8/8/3pP3/8/8/8/8 w - d6 0 1",
      Color_WHITE, 0, "d6", 0, 1,
      {{"d5", -PieceType_PAWN}, {"e5", PieceType_PAWN}, {"d6", PieceType_EMPTY}}},
     {"counters",
@@ -321,6 +325,15 @@ static const BadFen bad_fens[] = {
     {"fullmove missing", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0", FenError_FIELDS},
     {"side wb", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR wb KQkq - 0 1", FenError_FIELDS},
     {"trailing space", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 ", FenError_FIELDS},
+    // Kings: exactly one per side, and the side NOT to move is not in check
+    {"empty board", "8/8/8/8/8/8/8/8 w - - 0 1", FenError_POSITIONAL},
+    {"no kings", "8/8/8/8/3N4/8/8/8 w - - 0 1", FenError_POSITIONAL},
+    {"no white king", "4k3/8/8/8/8/8/8/8 w - - 0 1", FenError_POSITIONAL},
+    {"no black king", "8/8/8/8/8/8/8/4K3 w - - 0 1", FenError_POSITIONAL},
+    {"two white kings", "4k3/8/8/8/8/8/8/K3K3 w - - 0 1", FenError_POSITIONAL},
+    {"two black kings", "k3k3/8/8/8/8/8/8/4K3 w - - 0 1", FenError_POSITIONAL},
+    {"side not to move in check", "4k3/8/8/8/8/8/8/4R1K1 w - - 0 1", FenError_POSITIONAL},
+    {"kings next to each other", "8/8/8/8/8/8/8/3kK3 w - - 0 1", FenError_POSITIONAL},
     {"trailing text", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1x", FenError_FIELDS},
 };
 
