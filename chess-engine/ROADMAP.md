@@ -44,8 +44,8 @@ memory and sanitizers, bitwise operations, review.
 | 4 | Bishops, rooks, queens | ray loops | all normal moves | done |
 | 5 | Castling, en passant, promotion | special cases | all moves (pseudo-legal) | done |
 | 6 | make / unmake move | saving and restoring state | play moves and take them back | done |
-| 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | **← now** |
-| 8 | Perft | recursion, testing against known numbers | proof the generator is correct | |
+| 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | done |
+| 8 | Perft | recursion, testing against known numbers | proof the generator is correct | **← now** |
 | 9 | Clean C API | API design, buffer sizes, error codes | `game.h`, ready for FFI | |
 | 10 | Stage review | | | |
 
@@ -62,3 +62,10 @@ memory and sanitizers, bitwise operations, review.
 ## Open cleanups (do when it fits)
 
 - Output buffers: functions like `fen_format` should also take the buffer size and return an error instead of overflowing (Stage 2, lesson 9)
+
+## Deferred: game end conditions
+
+- Insufficient material draw: engine, computed from the board
+- Threefold repetition: needs position history (with Zobrist hashing)
+- Draw by agreement, resignation, timeout, timeout vs. insufficient material: game manager / API layer (lesson 9), not the engine
+- Then remove the values the engine can't compute from `GameStatus`
