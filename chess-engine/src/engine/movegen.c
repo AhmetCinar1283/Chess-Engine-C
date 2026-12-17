@@ -2,6 +2,7 @@
 
 #include "engine/movegen.h"
 #include "engine/piece_moves.h"
+#include "engine/attack.h"
 
 static void move_slider_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int8_t (*move_rules)[2], int len_rules);
 static void move_const_pseudo(const Board *board, MoveList *movelist, int current_sq_idx, const int8_t (*move_rules)[2], int len_rules);
@@ -11,20 +12,61 @@ static void move_castles_pseudo(const Board *board, MoveList *movelist, int curr
 static void add_pawn_move(MoveList *movelist, int current_sq_idx, int next_sq_idx, enum MoveFlags flag, bool promotion_state);
 static void add_move(Move *move, MoveList *movelist);
 
-
 void movelist_legal(const Board *board, MoveList *movelist)
 {
     /**
+     * bool is_king_attacked
      * for move in movelist:
      *      1. make move
-     * 
+     *
      *      2. check if it is legal
-     * 
-     *      3. delete move if it's not legal
-     * 
+     *       if (move.flag & CASTLE && is_king_attacked)
+     *          illegal
+     *      if (move.flag)
+     *
      *      4. undo and check next move
-     * 
+     *
      */
+    enum Color mover = board->side_to_move;
+    int8_t king_idx = find_king(board, mover);
+    bool is_king_attacked = is_square_attacked(board, king_idx, mover);
+    Undo *undo;
+
+    int n = 0; // index to write movelist.moves
+    for (int i = 0; i < movelist->count; i++)
+    {
+        // before make
+        Move move = movelist->moves[i];
+        if (move.flag & MoveFlag_CASTLE && !is_king_attacked)
+        {
+            // check castle squares
+            int8_t delta_file = square_file(move.to_square) - square_file(move.from_square) > 0 ? 1 : -1;
+            int8_t check_sq_idx = sq_to_sq(move.from_square, delta_file, 0);
+            bool is_attacked = false;
+
+            while (check_sq_idx != NO_SQUARE && check_sq_idx != move.to_square)
+            {
+                if (is_square_attacked(board, check_sq_idx, mover))
+                {
+                    is_attacked = true;
+                    break;
+                }
+                check_sq_idx = sq_to_sq(check_sq_idx, delta_file, 0);
+            }
+            if (is_attacked)
+                continue;
+        }
+
+        move_make(board, move, undo);
+
+        // check if king is under attack
+        if (is_square_attacked(board, move.to_square, mover))
+            continue;
+
+        unmake_move(board, move, *undo);
+        movelist->moves[n++] = move;
+    }
+    movelist->count = n;
 }
 
 void movelist_pseudo(const Board *board, MoveList *movelist)
