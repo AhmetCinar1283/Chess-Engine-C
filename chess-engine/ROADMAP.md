@@ -45,8 +45,8 @@ memory and sanitizers, bitwise operations, review.
 | 5 | Castling, en passant, promotion | special cases | all moves (pseudo-legal) | done |
 | 6 | make / unmake move | saving and restoring state | play moves and take them back | done |
 | 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | done |
-| 8 | Perft | recursion, testing against known numbers | proof the generator is correct | **← now** |
-| 9 | Clean C API | API design, buffer sizes, error codes | `game.h`, ready for FFI | |
+| 8 | Perft | recursion, testing against known numbers | proof the generator is correct | done |
+| 9 | Clean C API | API design, buffer sizes, error codes | `game.h`, ready for FFI | **← now** |
 | 10 | Stage review | | | |
 
 *Pseudo-legal:* follows how pieces move, but may leave your own king in check. Lesson 7 filters those out.

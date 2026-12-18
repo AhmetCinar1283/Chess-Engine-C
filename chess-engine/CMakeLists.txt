@@ -98,3 +98,7 @@ add_test(NAME legal COMMAND test_legal)
 add_executable(test_game tests/test_game.c)
 target_link_libraries(test_game PRIVATE engine)
 add_test(NAME game COMMAND test_game)
+
+add_executable(test_perft tests/test_perft.c)
+target_link_libraries(test_perft PRIVATE engine)
+add_test(NAME perft COMMAND test_perft)
