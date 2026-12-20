@@ -67,7 +67,7 @@ void movelist_legal(const Board *board, MoveList *movelist)
         if (!in_check(&temp, mover))
             movelist->moves[n++] = move;
 
-        unmake_move(&temp, move, undo);
+        move_unmake(&temp, move, undo);
     }
     movelist->count = n;
 }

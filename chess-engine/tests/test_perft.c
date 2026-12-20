@@ -25,7 +25,7 @@ uint64_t perft(Board *board, int8_t deep)
         {
             move_make(board, legal_moves.moves[i], &undo);
             total += perft(board, deep - 1);
-            unmake_move(board, legal_moves.moves[i], undo);
+            move_unmake(board, legal_moves.moves[i], undo);
         }
         return total;
     }

@@ -46,8 +46,8 @@ memory and sanitizers, bitwise operations, review.
 | 6 | make / unmake move | saving and restoring state | play moves and take them back | done |
 | 7 | Check and legality | "is square attacked?" | legal moves only, check, mate, stalemate | done |
 | 8 | Perft | recursion, testing against known numbers | proof the generator is correct | done |
-| 9 | Clean C API | API design, buffer sizes, error codes | `game.h`, ready for FFI | **← now** |
-| 10 | Stage review | | | |
+| 9 | Clean C API | API design, buffer sizes, error codes | `game.h`, ready for FFI | done |
+| 10 | Stage review | | | **← now** |
 
 *Pseudo-legal:* follows how pieces move, but may leave your own king in check. Lesson 7 filters those out.
 
@@ -62,6 +62,7 @@ memory and sanitizers, bitwise operations, review.
 ## Open cleanups (do when it fits)
 
 - Output buffers: functions like `fen_format` should also take the buffer size and return an error instead of overflowing (Stage 2, lesson 9)
+- GameStatus_DRAW_{sth} is dont completed yet. Shodul add new draw status. THREEFOLD_REPETITION, INSUFFICIENT_MATERIAL, AGREEMENT
 
 ## Deferred: game end conditions
 

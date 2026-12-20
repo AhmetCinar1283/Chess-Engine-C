@@ -51,7 +51,7 @@ void move_make(Board *board, const Move move, Undo *undo);
  * @param move move
  * @param undo undo
  */
-void unmake_move(Board *board, const Move move, const Undo undo);
+void move_unmake(Board *board, const Move move, const Undo undo);
 
 /**
  * @brief turn moves to uci string

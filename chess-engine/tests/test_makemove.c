@@ -11,13 +11,13 @@
 #include "engine/movegen.h"
 
 /*
- * move_make / unmake_move, in three layers:
+ * move_make / move_unmake, in three layers:
  *
  *   1. make_cases: FEN + move -> the exact FEN expected after the move.
  *      Proves move_make is CORRECT. One or more rows per column of move.md.
  *   2. Round trip: in every test position, every pseudo-legal move, and
  *      every reply to it, is made and unmade. The board must come back
- *      exactly. Proves unmake_move is COMPLETE.
+ *      exactly. Proves move_unmake is COMPLETE.
  *   3. Random walk: a long fixed-seed game, then every move is taken back
  *      one by one. Catches bugs that only show up after several moves
  *      (e.g. an en passant square left over from an earlier move).
@@ -230,7 +230,7 @@ static bool round_trip(Board *board, int depth, const char *path)
         move_make(board, move, &undo);
         if (depth > 1 && !round_trip(board, depth - 1, new_path))
             return false;
-        unmake_move(board, move, undo);
+        move_unmake(board, move, undo);
 
         char after[FEN_SIZE];
         board_to_fen(board, after);
@@ -311,7 +311,7 @@ static void random_walk(const char *name, const char *fen, unsigned int seed)
     // Take everything back; after each unmake the board must match the saved FEN.
     for (int p = plies - 1; p >= 0; p--)
     {
-        unmake_move(&board, moves[p], undos[p]);
+        move_unmake(&board, moves[p], undos[p]);
 
         char got[FEN_SIZE];
         board_to_fen(&board, got);

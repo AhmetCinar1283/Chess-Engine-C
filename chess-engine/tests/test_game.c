@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "engine/fen.h"
 #include "engine/game.h"
 
 typedef struct
@@ -55,45 +54,222 @@ static const char *status_name(GameStatus status)
     }
 }
 
-int main(void)
+typedef struct
 {
-    int failures = 0;
+    const char *name;
+    const char *fen;
+    const char *first_move;    // played before the tested move, or NULL
+    const char *move;          // the tested move
+    enum GameError expected;
+    GameStatus status;         // after the tested move
+    const char *fen_after;     // NULL: the board must not change
+} MoveCase;
 
+static const MoveCase move_cases[] = {
+    // legal moves
+    {"legal pawn move", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "e2e4", GameError_OK, GameStatus_ONGOING,
+     "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"},
+    {"black replies", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "e2e4", "c7c5", GameError_OK, GameStatus_ONGOING,
+     "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2"},
+    {"castle short", "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+     NULL, "e1g1", GameError_OK, GameStatus_ONGOING,
+     "r3k2r/8/8/8/8/8/8/R4RK1 b kq - 1 1"},
+    {"en passant", "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+     NULL, "e5d6", GameError_OK, GameStatus_ONGOING,
+     "4k3/8/3P4/8/8/8/8/4K3 b - - 0 1"},
+
+    // illegal moves: the board must not change
+    {"pawn three squares", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "e2e5", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"opponent's piece", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "e7e5", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"empty from square", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "e4e5", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"pinned bishop", "4r2k/8/8/8/8/8/4B3/4K3 w - - 0 1",
+     NULL, "e2d3", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"ignores check", "4r2k/8/8/8/8/8/P7/4K3 w - - 0 1",
+     NULL, "a2a3", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+
+    // garbage strings
+    {"letters", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "zz", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"empty string", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"extra character", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "e2e4x", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"uppercase", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "E2E4", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"space inside", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "e2 e4", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+
+    // promotion
+    {"promote to queen", "8/4P2k/8/8/8/8/8/4K3 w - - 0 1",
+     NULL, "e7e8q", GameError_OK, GameStatus_ONGOING,
+     "4Q3/7k/8/8/8/8/8/4K3 b - - 0 1"},
+    {"promote to knight", "8/4P2k/8/8/8/8/8/4K3 w - - 0 1",
+     NULL, "e7e8n", GameError_OK, GameStatus_ONGOING,
+     "4N3/7k/8/8/8/8/8/4K3 b - - 0 1"},
+    {"promotion letter missing", "8/4P2k/8/8/8/8/8/4K3 w - - 0 1",
+     NULL, "e7e8", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"uppercase promotion letter", "8/4P2k/8/8/8/8/8/4K3 w - - 0 1",
+     NULL, "e7e8Q", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"promotion to king", "8/4P2k/8/8/8/8/8/4K3 w - - 0 1",
+     NULL, "e7e8k", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+    {"letter on a normal move", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     NULL, "e2e4q", GameError_BAD_MOVE, GameStatus_ONGOING,
+     NULL},
+
+    // game end
+    {"mating move", "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1",
+     NULL, "a1a8", GameError_OK, GameStatus_CHECKMATE,
+     "R5k1/5ppp/8/8/8/8/8/6K1 b - - 1 1"},
+    {"move after mate", "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1",
+     "a1a8", "g8f8", GameError_GAME_OVER, GameStatus_CHECKMATE,
+     NULL},
+    {"stalemating move", "7k/8/4Q1K1/8/8/8/8/8 w - - 0 1",
+     NULL, "e6f7", GameError_OK, GameStatus_STALEMATE,
+     "7k/5Q2/6K1/8/8/8/8/8 b - - 1 1"},
+    {"move reaches fifty move rule", "4k3/8/8/8/8/8/8/R3K3 w - - 99 80",
+     NULL, "a1a2", GameError_OK, GameStatus_DRAW_FIFTY_MOVE_RULE,
+     "4k3/8/8/8/8/8/R7/4K3 b - - 100 80"},
+    {"move after fifty move draw", "4k3/8/8/8/8/8/8/R3K3 w - - 100 80",
+     NULL, "a1a2", GameError_GAME_OVER, GameStatus_DRAW_FIFTY_MOVE_RULE,
+     NULL},
+};
+
+static int failures = 0;
+
+static void check(bool ok, const char *what)
+{
+    fprintf(stderr, "%-50s %s\n", what, ok ? "" : "<-- FAIL");
+    if (!ok)
+        failures++;
+}
+
+static void test_moves(void)
+{
+    fprintf(stderr, "\n--- game_make_move ---\n");
+    for (size_t i = 0; i < sizeof move_cases / sizeof move_cases[0]; i++)
+    {
+        const MoveCase *test = &move_cases[i];
+
+        Game game;
+        game_reset(&game);
+        assert(game_load_fen(&game, test->fen) == GameError_OK);
+        if (test->first_move != NULL)
+            assert(game_make_move(&game, test->first_move) == GameError_OK);
+
+        char before[128] = "", after[128] = "";
+        assert(game_get_fen(&game, before, sizeof before) == GameError_OK);
+
+        enum GameError got = game_make_move(&game, test->move);
+        GameStatus status = game_get_status(&game);
+        assert(game_get_fen(&game, after, sizeof after) == GameError_OK);
+
+        const char *wanted_fen = test->fen_after != NULL ? test->fen_after : before;
+        bool ok = got == test->expected && status == test->status && strcmp(after, wanted_fen) == 0;
+        check(ok, test->name);
+        if (!ok)
+            fprintf(stderr, "    move \"%s\": error %d (expected %d), status %s (expected %s)\n"
+                            "    fen:    %s\n    wanted: %s\n",
+                    test->move, (int)got, (int)test->expected,
+                    status_name(status), status_name(test->status), after, wanted_fen);
+    }
+}
+
+static void test_other_functions(void)
+{
+    fprintf(stderr, "\n--- other API functions ---\n");
+    Game game;
+    char fen[128] = "", out[128];
+
+    game_reset(&game);
+    check(game_get_fen(&game, fen, sizeof fen) == GameError_OK &&
+          strcmp(fen, status_cases[0].fen) == 0, "reset gives the start position");
+    size_t len = strlen(fen);
+
+    check(game_get_fen(&game, out, len + 1) == GameError_OK && strcmp(out, fen) == 0,
+          "get_fen: buffer fits exactly");
+
+    memset(out, 'x', sizeof out);
+    check(game_get_fen(&game, out, len) == GameError_BUFFER_TOO_SMALL && out[0] == 'x',
+          "get_fen: one byte short, nothing written");
+    check(game_get_fen(&game, out, 0) == GameError_BUFFER_TOO_SMALL && out[0] == 'x',
+          "get_fen: size 0, nothing written");
+
+    check(game_load_fen(&game, "not a fen") == GameError_BAD_FEN, "load_fen: bad string");
+    check(game_get_fen(&game, out, sizeof out) == GameError_OK && strcmp(out, fen) == 0 &&
+          game_get_status(&game) == GameStatus_ONGOING, "load_fen: failed load keeps the old game");
+
+    MoveList list = {0};
+    check(game_get_moves(&game, &list) == 20 && list.count == 20, "get_moves: 20 at the start");
+
+    assert(game_load_fen(&game, "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1") == GameError_OK);
+    game_reset(&game);
+    check(game_get_status(&game) == GameStatus_ONGOING, "reset after mate is ongoing");
+
+    check(game_reset(NULL) == GameError_NULL_ARG, "NULL: reset");
+    check(game_load_fen(NULL, fen) == GameError_NULL_ARG, "NULL: load_fen game");
+    check(game_load_fen(&game, NULL) == GameError_NULL_ARG, "NULL: load_fen string");
+    check(game_make_move(NULL, "e2e4") == GameError_NULL_ARG, "NULL: make_move game");
+    check(game_make_move(&game, NULL) == GameError_NULL_ARG, "NULL: make_move string");
+    check(game_get_fen(NULL, out, sizeof out) == GameError_NULL_ARG, "NULL: get_fen game");
+    check(game_get_fen(&game, NULL, sizeof out) == GameError_NULL_ARG, "NULL: get_fen buffer");
+    check(game_get_status(NULL) == GameStatus_INVALID, "NULL: get_status");
+    check(game_get_moves(NULL, &list) <= 0, "NULL: get_moves");
+}
+
+static void test_status(void)
+{
+    fprintf(stderr, "--- game_get_status ---\n");
     for (size_t i = 0; i < sizeof status_cases / sizeof status_cases[0]; i++)
     {
         const StatusCase *test = &status_cases[i];
         int failures_before = failures;
 
-        Board board;
-        enum FenError error = fen_parse(&board, test->fen);
-        if (error != FenError_OK)
+        Game game;
+        game_reset(&game);
+        enum GameError error = game_load_fen(&game, test->fen);
+        if (error != GameError_OK)
         {
-            fprintf(stderr, "%-32s fen_parse failed (%d) <-- FAIL\n    fen: %s\n",
+            fprintf(stderr, "%-32s game_load_fen failed (%d) <-- FAIL\n    fen: %s\n",
                     test->name, (int)error, test->fen);
             failures++;
             continue;
         }
 
-        char before[100], after[100];
-        fen_format(&board, before);
-
-        GameStatus got = game_status(&board);
+        GameStatus got = game_get_status(&game);
         bool ok = got == test->expected;
         fprintf(stderr, "%-32s expected %-20s got %-20s %s\n",
                 test->name, status_name(test->expected), status_name(got), ok ? "" : "<-- FAIL");
         if (!ok)
             failures++;
 
-        fen_format(&board, after);
-        if (strcmp(before, after) != 0)
-        {
-            fprintf(stderr, "    board changed: %s\n", after);
-            failures++;
-        }
-
         if (failures > failures_before)
             fprintf(stderr, "    fen: %s\n", test->fen);
     }
+}
+
+int main(void)
+{
+    test_status();
+    test_moves();
+    test_other_functions();
 
     fprintf(stderr, "\n%d failure(s)\n", failures);
     assert(failures == 0);

@@ -8,6 +8,7 @@
 #define BOARD_H (8)
 #define SQUARE_COUNT ((BOARD_W) * (BOARD_H))
 #define NO_SQUARE (-1)
+#define NO_MOVE (-1)
 
 enum PieceType
 {

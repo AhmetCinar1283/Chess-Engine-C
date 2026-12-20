@@ -1,28 +1,124 @@
+#include <string.h>
+
 #include "engine/game.h"
 #include "engine/attack.h"
-#include "engine/movegen.h"
+#include "engine/board.h"
+#include "engine/fen.h"
 
 /*
-will check this conditions. but dont check yet:
+This conditions will add in the future:
     GameStatus_DRAW_THREEFOLD_REPETITION,
     GameStatus_DRAW_INSUFFICIENT_MATERIAL,
     GameStatus_DRAW_AGREEMENT
  */
-enum GameStatus game_status(const Board *board)
+static void update_status(Game *game)
 {
-    MoveList list = { .count = 0 };
-    movelist_legal(board, &list);
+    MoveList list = {.count = 0};
+    movelist_legal(&game->board, &list);
 
     if (list.count == 0)
     {
-        if (in_check(board, board->side_to_move))
-            return GameStatus_CHECKMATE;
+        if (in_check(&game->board, game->board.side_to_move))
+            game->status = GameStatus_CHECKMATE;
         else
-            return GameStatus_STALEMATE;
+            game->status = GameStatus_STALEMATE;
     }
-
-    if (board->halfmove_clock >= 100)
-        return GameStatus_DRAW_FIFTY_MOVE_RULE;
+    else if (game->board.halfmove_clock >= 100)
+        game->status = GameStatus_DRAW_FIFTY_MOVE_RULE;
     else
-        return GameStatus_ONGOING;
+        game->status = GameStatus_ONGOING;
+}
+
+
+
+enum GameError game_reset(Game *game)
+{
+    if (game == NULL)
+        return GameError_NULL_ARG;
+    board_reset(&game->board);
+    update_status(game);
+
+    return GameError_OK;
+}
+
+enum GameError game_load_fen(Game *game, const char *fen)
+{
+    if (game == NULL || fen == NULL)
+        return GameError_NULL_ARG;
+    Game temp = *game;
+    enum FenError fen_err = fen_parse(&temp.board, fen);
+
+    if (fen_err == FenError_OK)
+    {
+        update_status(&temp);
+        *game = temp;
+        return GameError_OK;
+    }
+    else
+        return GameError_BAD_FEN;
+}
+
+enum GameError game_get_fen(const Game *game, char *out, const size_t out_size)
+{
+    if (game == NULL || out == NULL)
+        return GameError_NULL_ARG;
+    char temp[128];
+    enum FenError fen_err = fen_format(&game->board, temp);
+
+    if (fen_err != FenError_OK)
+        return GameError_UNEXPECTED_ERROR;
+
+    if (strlen(temp) + 1 > out_size)
+        return GameError_BUFFER_TOO_SMALL;
+    
+    memcpy(out, temp, strlen(temp)+1);
+    return GameError_OK;
+}
+
+enum GameError game_make_move(Game *game, const char *move_uci)
+{
+    if (game == NULL || move_uci == NULL)
+        return GameError_NULL_ARG;
+
+    if (game->status != GameStatus_ONGOING)
+        return GameError_GAME_OVER;
+
+    MoveList legal_moves = { .count = 0 };
+    movelist_legal(&game->board, &legal_moves);
+    Undo undo;
+
+    for (int i = 0; i < legal_moves.count; i++)
+    {
+        char crnt_move[6];
+        move_to_uci(legal_moves.moves[i], crnt_move);
+        if (strcmp(move_uci, crnt_move) == 0)
+        {
+            move_make(&game->board, legal_moves.moves[i], &undo);
+            update_status(game);
+            return GameError_OK;
+        }
+    }
+    return GameError_BAD_MOVE;
+}
+
+int game_get_moves(const Game *game, MoveList *out)
+{
+    if (game == NULL || out == NULL)
+        return NO_MOVE;
+
+    movelist_legal(&game->board, out);
+    return out->count;
+}
+
+enum GameStatus game_get_status(const Game *game)
+{
+    if (game == NULL)
+        return GameStatus_INVALID;
+
+    return game->status;
+}
+
+size_t game_get_size(void)
+{
+    return sizeof(Game);
 }

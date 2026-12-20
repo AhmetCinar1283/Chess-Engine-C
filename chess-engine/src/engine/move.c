@@ -180,7 +180,7 @@ void move_make(Board *board, const Move move, Undo *undo)
     }
 }
 
-void unmake_move(Board *board, const Move move, const Undo undo)
+void move_unmake(Board *board, const Move move, const Undo undo)
 {
     board->side_to_move *= -1; // turn side who played
 
