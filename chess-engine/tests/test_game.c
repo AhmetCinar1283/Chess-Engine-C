@@ -216,8 +216,6 @@ static void test_other_functions(void)
     check(game_get_fen(&game, out, sizeof out) == GameError_OK && strcmp(out, fen) == 0 &&
           game_get_status(&game) == GameStatus_ONGOING, "load_fen: failed load keeps the old game");
 
-    MoveList list = {0};
-    check(game_get_moves(&game, &list) == 20 && list.count == 20, "get_moves: 20 at the start");
 
     assert(game_load_fen(&game, "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1") == GameError_OK);
     game_reset(&game);
@@ -231,7 +229,6 @@ static void test_other_functions(void)
     check(game_get_fen(NULL, out, sizeof out) == GameError_NULL_ARG, "NULL: get_fen game");
     check(game_get_fen(&game, NULL, sizeof out) == GameError_NULL_ARG, "NULL: get_fen buffer");
     check(game_get_status(NULL) == GameStatus_INVALID, "NULL: get_status");
-    check(game_get_moves(NULL, &list) <= 0, "NULL: get_moves");
 }
 
 static void test_status(void)
@@ -265,11 +262,61 @@ static void test_status(void)
     }
 }
 
+static bool has_move(char (*moves)[MOVE_UCI_SIZE], int count, const char *move)
+{
+    for (int i = 0; i < count; i++)
+        if (strcmp(moves[i], move) == 0)
+            return true;
+    return false;
+}
+
+static void test_get_moves(void)
+{
+    fprintf(stderr, "\n--- game_get_moves ---\n");
+    Game game;
+    char moves[256][MOVE_UCI_SIZE];
+    int count = -1;
+
+    game_reset(&game);
+    check(game_get_moves(&game, moves, 256, &count) == GameError_OK && count == 20,
+          "20 moves at the start");
+    check(has_move(moves, count, "e2e4") && has_move(moves, count, "g1f3") &&
+          !has_move(moves, count, "e2e5"), "start moves are uci strings");
+
+    memset(moves, 'x', sizeof moves);
+    check(game_get_moves(&game, moves, 20, &count) == GameError_OK && count == 20 &&
+          moves[20][0] == 'x', "capacity fits exactly, no extra row written");
+
+    memset(moves, 'x', sizeof moves);
+    count = -1;
+    check(game_get_moves(&game, moves, 19, &count) == GameError_BUFFER_TOO_SMALL &&
+          moves[0][0] == 'x' && count == 20,
+          "one row short: nothing written, count tells the need");
+    check(game_get_moves(&game, moves, 0, &count) == GameError_BUFFER_TOO_SMALL &&
+          moves[0][0] == 'x', "capacity 0: nothing written");
+
+    assert(game_load_fen(&game, "8/4P2k/8/8/8/8/8/4K3 w - - 0 1") == GameError_OK);
+    check(game_get_moves(&game, moves, 256, &count) == GameError_OK &&
+          has_move(moves, count, "e7e8q") && has_move(moves, count, "e7e8r") &&
+          has_move(moves, count, "e7e8b") && has_move(moves, count, "e7e8n") &&
+          !has_move(moves, count, "e7e8"), "promotion moves carry the letter");
+
+    assert(game_load_fen(&game, "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1") == GameError_OK);
+    count = -1;
+    check(game_get_moves(&game, moves, 256, &count) == GameError_OK && count == 0,
+          "no moves when mated");
+
+    check(game_get_moves(NULL, moves, 256, &count) == GameError_NULL_ARG, "NULL: get_moves game");
+    check(game_get_moves(&game, NULL, 256, &count) == GameError_NULL_ARG, "NULL: get_moves buffer");
+    check(game_get_moves(&game, moves, 256, NULL) == GameError_NULL_ARG, "NULL: get_moves count");
+}
+
 int main(void)
 {
     test_status();
     test_moves();
     test_other_functions();
+    test_get_moves();
 
     fprintf(stderr, "\n%d failure(s)\n", failures);
     assert(failures == 0);

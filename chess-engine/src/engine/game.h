@@ -51,8 +51,10 @@ enum GameError game_make_move(Game *game, const char *move_uci);
 enum GameError game_get_fen(const Game *game, char *out, const size_t out_size);
 
 // get moves that can make and return amount
-int game_get_moves(const Game *game, MoveList *out);
-
+enum GameError game_get_moves(const Game *game,
+                              char (*out)[MOVE_UCI_SIZE],
+                              size_t capacity,
+                              int *count);
 // get status of game
 enum GameStatus game_get_status(const Game *game);
 

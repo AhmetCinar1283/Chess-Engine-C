@@ -1,9 +1,12 @@
+#include <assert.h>
+
 #include "engine/attack.h"
 #include "engine/piece_moves.h"
 
 bool is_square_attacked(const Board *board, int8_t sq_idx, enum Color defender_color)
 {
     int8_t enemy_color = -defender_color;
+    assert(sq_idx >= 0 && sq_idx < SQUARE_COUNT);
     // 1. check arround (for king and pawn)
     for (size_t i = 0; i < sizeof(moverules_of_king) / sizeof(moverules_of_king[0]); i++)
     {
@@ -108,8 +111,10 @@ int8_t find_king(const Board *board, enum Color color)
 
 bool in_check(const Board *board, enum Color color)
 {
-    int8_t kingWhite_sq_idx = find_king(board, color);
+    int8_t king_sq_idx = find_king(board, color);
+    assert(king_sq_idx != NO_SQUARE);
+
     return is_square_attacked(board,
-                              kingWhite_sq_idx,
+                              king_sq_idx,
                               color);
 }

@@ -14,19 +14,6 @@ static void add_move(Move *move, MoveList *movelist);
 
 void movelist_legal(const Board *board, MoveList *movelist)
 {
-    /**
-     * bool is_king_attacked
-     * for move in movelist:
-     *      1. make move
-     *
-     *      2. check if it is legal
-     *       if (move.flag & CASTLE && is_king_attacked)
-     *          illegal
-     *      if (move.flag)
-     *
-     *      4. undo and check next move
-     *
-     */
     Board temp = *board;
     movelist_pseudo(board, movelist);
 

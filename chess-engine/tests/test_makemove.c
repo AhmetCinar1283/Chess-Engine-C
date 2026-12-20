@@ -40,7 +40,7 @@ static bool find_move(const Board *board, const char *uci, Move *out)
 
     for (int i = 0; i < list.count; i++)
     {
-        char text[6];
+        char text[MOVE_UCI_SIZE];
         if (move_to_uci(list.moves[i], text) != NULL && strcmp(text, uci) == 0)
         {
             *out = list.moves[i];
@@ -220,7 +220,7 @@ static bool round_trip(Board *board, int depth, const char *path)
     for (int i = 0; i < list.count; i++)
     {
         Move move = list.moves[i];
-        char uci[6];
+        char uci[MOVE_UCI_SIZE];
         move_to_uci(move, uci);
 
         char new_path[64];
@@ -317,7 +317,7 @@ static void random_walk(const char *name, const char *fen, unsigned int seed)
         board_to_fen(&board, got);
         if (strcmp(got, fens[p]) != 0)
         {
-            char uci[6];
+            char uci[MOVE_UCI_SIZE];
             move_to_uci(moves[p], uci);
             printf("%-40s unmake of ply %d (%s) <-- FAIL\n    before move: %s\n    after move:  %s\n    got back:    %s\n",
                    name, p + 1, uci, fens[p], fens[p + 1], got);

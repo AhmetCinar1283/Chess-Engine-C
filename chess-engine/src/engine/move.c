@@ -11,6 +11,7 @@ void move_make(Board *board, const Move move, Undo *undo)
 
     // Valid square index (0..63)
     assert(move.from_square < SQUARE_COUNT && move.to_square < SQUARE_COUNT);
+    assert(move.from_square >= 0 && move.to_square >= 0);
 
     // Normal capture -> target square must NOT be empty
     assert(!is_normal_capture || board->squares[move.to_square] != PieceType_EMPTY);

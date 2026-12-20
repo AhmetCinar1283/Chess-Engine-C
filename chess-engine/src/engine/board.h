@@ -8,7 +8,9 @@
 #define BOARD_H (8)
 #define SQUARE_COUNT ((BOARD_W) * (BOARD_H))
 #define NO_SQUARE (-1)
-#define NO_MOVE (-1)
+
+#define MOVE_UCI_SIZE 6    // "e7e8q" + '\0'
+#define GAME_MAX_MOVES 256
 
 enum PieceType
 {

@@ -160,7 +160,7 @@ static const Move *find_move(const MoveList *list, const char *uci)
 {
     for (int i = 0; i < list->count; i++)
     {
-        char text[6];
+        char text[MOVE_UCI_SIZE];
         if (move_to_uci(list->moves[i], text) != NULL && strcmp(text, uci) == 0)
             return &list->moves[i];
     }

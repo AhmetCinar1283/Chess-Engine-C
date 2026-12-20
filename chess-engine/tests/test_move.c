@@ -30,18 +30,18 @@ int main(void)
     };
 
     Move moves[3] = {move1, move2, move3};
-    char answers[3][6] = {"c3g8q", "e4d5", "a1h8n"};
+    char answers[3][MOVE_UCI_SIZE] = {"c3g8q", "e4d5", "a1h8n"};
 
     for (int i = 0; i < test_count; i++)
     {
-        char uci[6] = {0};
+        char uci[MOVE_UCI_SIZE] = {0};
         move_to_uci(moves[i], uci);
 
         assert(strcmp(uci, answers[i]) == 0);
     }
 
     move1.promotion = PieceType_KING;
-    char uci[6] = {0};
+    char uci[MOVE_UCI_SIZE] = {0};
     move_to_uci(move1, uci);
 
     return 0;

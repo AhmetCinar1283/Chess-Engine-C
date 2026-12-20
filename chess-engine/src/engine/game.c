@@ -29,8 +29,6 @@ static void update_status(Game *game)
         game->status = GameStatus_ONGOING;
 }
 
-
-
 enum GameError game_reset(Game *game)
 {
     if (game == NULL)
@@ -70,8 +68,8 @@ enum GameError game_get_fen(const Game *game, char *out, const size_t out_size)
 
     if (strlen(temp) + 1 > out_size)
         return GameError_BUFFER_TOO_SMALL;
-    
-    memcpy(out, temp, strlen(temp)+1);
+
+    memcpy(out, temp, strlen(temp) + 1);
     return GameError_OK;
 }
 
@@ -83,13 +81,13 @@ enum GameError game_make_move(Game *game, const char *move_uci)
     if (game->status != GameStatus_ONGOING)
         return GameError_GAME_OVER;
 
-    MoveList legal_moves = { .count = 0 };
+    MoveList legal_moves = {.count = 0};
     movelist_legal(&game->board, &legal_moves);
     Undo undo;
 
     for (int i = 0; i < legal_moves.count; i++)
     {
-        char crnt_move[6];
+        char crnt_move[MOVE_UCI_SIZE];
         move_to_uci(legal_moves.moves[i], crnt_move);
         if (strcmp(move_uci, crnt_move) == 0)
         {
@@ -101,13 +99,26 @@ enum GameError game_make_move(Game *game, const char *move_uci)
     return GameError_BAD_MOVE;
 }
 
-int game_get_moves(const Game *game, MoveList *out)
+enum GameError game_get_moves(const Game *game,
+                              char (*out)[MOVE_UCI_SIZE],
+                              size_t capacity,
+                              int *count)
 {
-    if (game == NULL || out == NULL)
-        return NO_MOVE;
+    if (game == NULL || out == NULL || count == NULL)
+        return GameError_NULL_ARG;
 
-    movelist_legal(&game->board, out);
-    return out->count;
+    MoveList movelist = {.count = 0};
+    movelist_legal(&game->board, &movelist);
+    *count = movelist.count;
+
+    if (*count < 0 || (size_t)(*count) > capacity)
+        return GameError_BUFFER_TOO_SMALL;
+
+    for (int i = 0; i < movelist.count; i++)
+    {
+        move_to_uci(movelist.moves[i], out[i]);
+    }
+    return GameError_OK;
 }
 
 enum GameStatus game_get_status(const Game *game)
