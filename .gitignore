@@ -9,6 +9,8 @@
 *.s
 *.log
 build*/
+# ESP-IDF backup of sdkconfig, written by menuconfig
+sdkconfig.old
 
 # OS
 .DS_Store

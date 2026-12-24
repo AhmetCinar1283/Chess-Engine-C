@@ -13,6 +13,17 @@ Learning project: a chess engine in C17 that runs on an ESP32. Later a board-gam
 
 Later (not decided): device UI and settings, more games, multiplayer, hardware.
 
+## Stage 3 lessons
+
+Toolchain: ESP-IDF v6.1.1 (C, CMake, FreeRTOS). Firmware in `esp32/`, it reuses `src/engine` (no copies). UI: serial terminal only; the final device gets its own screen.
+
+1. Setup and hello world: cross-compile, flash, serial monitor, `app_main`
+2. Engine as an ESP-IDF component: does it build for Xtensa unchanged? **← now**
+3. Read a line from serial safely
+4. Game loop: two players, `game.h` API, board, mate / stalemate message
+5. Speed test: perft on the device, `esp_timer`, `-O2` vs `-Os`, stack and heap use
+6. Results into ROADMAP, commit
+
 ## Done
 
 - **Stage 1:** C, build, tests, memory, a basic board.

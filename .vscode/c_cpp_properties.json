@@ -2,6 +2,15 @@
     "configurations": [
         {
             "name": "Win32",
+            // IntelliSense first looks a file up in these build databases
+            // (written by CMake: exact compiler, flags and include paths per file).
+            // A file in none of them falls back to the settings below.
+            //   esp32/build: written by idf.py build
+            //   build:       written by cmake (CMAKE_EXPORT_COMPILE_COMMANDS=ON, kept in the cache)
+            "compileCommands": [
+                "${workspaceFolder}/chess-engine/esp32/build/compile_commands.json",
+                "${workspaceFolder}/chess-engine/build/compile_commands.json"
+            ],
             "compilerPath": "C:/msys64/ucrt64/bin/gcc.exe",
             "intelliSenseMode": "windows-gcc-x64",
             "cStandard": "c17",
