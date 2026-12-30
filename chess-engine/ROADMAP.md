@@ -18,11 +18,18 @@ Later (not decided): device UI and settings, more games, multiplayer, hardware.
 Toolchain: ESP-IDF v6.1.1 (C, CMake, FreeRTOS). Firmware in `esp32/`, it reuses `src/engine` (no copies). UI: serial terminal only; the final device gets its own screen.
 
 1. Setup and hello world: cross-compile, flash, serial monitor, `app_main`
-2. Engine as an ESP-IDF component: does it build for Xtensa unchanged? **← now**
-3. Read a line from serial safely
+2. Engine as an ESP-IDF component: does it build for Xtensa unchanged?
+3. Read a line from serial safely **← now**
 4. Game loop: two players, `game.h` API, board, mate / stalemate message
 5. Speed test: perft on the device, `esp_timer`, `-O2` vs `-Os`, stack and heap use
 6. Results into ROADMAP, commit
+
+## Stage 4 notes
+
+Goal: memory as well as speed. The engine should also fit smaller chips than the ESP32-S3 (set a RAM and stack budget first, then measure).
+
+- `Move` is 12 bytes (two 4-byte enums + padding), so `MoveList` is 3076: shrink `Move` to 4 bytes.
+- `game_make_move` keeps its `MoveList` alive while `update_status` makes a second one: about 6.7 KB of stack per move on the ESP32 (main task stack raised to 8192 for now).
 
 ## Done
 

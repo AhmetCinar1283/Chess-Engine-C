@@ -28,8 +28,6 @@
 
 static int failures = 0;
 
-#define FEN_SIZE 128
-
 // ---------------------------------------------------------------- helpers
 
 // Finds the generated move with this UCI text. False if movegen does not make it.
@@ -180,7 +178,7 @@ static void test_make_cases(void)
         Undo undo;
         move_make(&board, move, &undo);
 
-        char got[FEN_SIZE];
+        char got[MIN_FEN_BUFFER];
         board_to_fen(&board, got);
         if (strcmp(got, c->expected) != 0)
         {
@@ -211,7 +209,7 @@ static const char *round_trip_fens[] = {
 // Prints the first difference found under this position and returns.
 static bool round_trip(Board *board, int depth, const char *path)
 {
-    char before[FEN_SIZE];
+    char before[MIN_FEN_BUFFER];
     board_to_fen(board, before);
 
     MoveList list;
@@ -232,7 +230,7 @@ static bool round_trip(Board *board, int depth, const char *path)
             return false;
         move_unmake(board, move, undo);
 
-        char after[FEN_SIZE];
+        char after[MIN_FEN_BUFFER];
         board_to_fen(board, after);
         if (strcmp(before, after) != 0)
         {
@@ -285,7 +283,7 @@ static void random_walk(const char *name, const char *fen, unsigned int seed)
 {
     static Move moves[WALK_PLIES];
     static Undo undos[WALK_PLIES];
-    static char fens[WALK_PLIES + 1][FEN_SIZE];
+    static char fens[WALK_PLIES + 1][MIN_FEN_BUFFER];
 
     Board board;
     if (!load(&board, name, fen))
@@ -313,7 +311,7 @@ static void random_walk(const char *name, const char *fen, unsigned int seed)
     {
         move_unmake(&board, moves[p], undos[p]);
 
-        char got[FEN_SIZE];
+        char got[MIN_FEN_BUFFER];
         board_to_fen(&board, got);
         if (strcmp(got, fens[p]) != 0)
         {

@@ -31,6 +31,7 @@ Last seen as **COM11**. The number can change on another USB socket.
 | Command | When |
 |---|---|
 | `idf.py build` | compile only (board not needed) |
+| `idf.py -p COM11 flash` | write only to board |
 | `idf.py -p COM11 flash monitor` | compile, write to the board, watch the output |
 | `idf.py -p COM11 monitor` | watch only (code unchanged) |
 | `idf.py menuconfig` | change settings (saved in `sdkconfig`) |

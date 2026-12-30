@@ -104,7 +104,7 @@ static void test_round_trip(void)
         const GoodFen *test = &good_fens[i];
         Board board;
         board_reset(&board);
-        char out[128] = {0};
+        char out[MIN_FEN_BUFFER] = {0};
 
         enum FenError parsed = fen_parse(&board, test->fen);
         if (parsed != FenError_OK)
@@ -386,7 +386,7 @@ static void test_null_args(void)
 {
     Board board;
     board_reset(&board);
-    char out[128];
+    char out[MIN_FEN_BUFFER];
 
     check_null("fen_parse(NULL, fen)", fen_parse(NULL, good_fens[0].fen));
     check_null("fen_parse(board, NULL)", fen_parse(&board, NULL));

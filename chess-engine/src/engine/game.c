@@ -29,6 +29,30 @@ static void update_status(Game *game)
         game->status = GameStatus_ONGOING;
 }
 
+const char *game_error_str(enum GameError error)
+{
+    switch (error)
+    {
+    case GameError_OK:
+        return "OK";
+    case GameError_BAD_FEN:
+        return "Invalid FEN";
+    case GameError_BAD_MOVE:
+        return "Illegal Move";
+    case GameError_GAME_OVER:
+        return "Game is over";
+    case GameError_BUFFER_TOO_SMALL:
+        return "Buffer is too small";
+    case GameError_NULL_ARG:
+        return "Arg cannot be null";
+    // add new error types here
+    // code
+    case GameError_UNEXPECTED_ERROR:
+        return "There is unexpected error, please reload";
+    }
+    return "Unknown error";
+}
+
 enum GameError game_reset(Game *game)
 {
     if (game == NULL)
@@ -60,7 +84,7 @@ enum GameError game_get_fen(const Game *game, char *out, const size_t out_size)
 {
     if (game == NULL || out == NULL)
         return GameError_NULL_ARG;
-    char temp[128];
+    char temp[MIN_FEN_BUFFER];
     enum FenError fen_err = fen_format(&game->board, temp);
 
     if (fen_err != FenError_OK)

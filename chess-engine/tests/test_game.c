@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "engine/game.h"
+#include "engine/fen.h"
 
 typedef struct
 {
@@ -174,7 +175,7 @@ static void test_moves(void)
         if (test->first_move != NULL)
             assert(game_make_move(&game, test->first_move) == GameError_OK);
 
-        char before[128] = "", after[128] = "";
+        char before[MIN_FEN_BUFFER] = "", after[MIN_FEN_BUFFER] = "";
         assert(game_get_fen(&game, before, sizeof before) == GameError_OK);
 
         enum GameError got = game_make_move(&game, test->move);
@@ -196,7 +197,7 @@ static void test_other_functions(void)
 {
     fprintf(stderr, "\n--- other API functions ---\n");
     Game game;
-    char fen[128] = "", out[128];
+    char fen[MIN_FEN_BUFFER] = "", out[MIN_FEN_BUFFER];
 
     game_reset(&game);
     check(game_get_fen(&game, fen, sizeof fen) == GameError_OK &&
@@ -311,12 +312,54 @@ static void test_get_moves(void)
     check(game_get_moves(&game, moves, 256, NULL) == GameError_NULL_ARG, "NULL: get_moves count");
 }
 
+// Every GameError value. When you add one to game.h, add it here too.
+static const enum GameError all_errors[] = {
+    GameError_OK,
+    GameError_BAD_FEN,
+    GameError_BAD_MOVE,
+    GameError_UNEXPECTED_ERROR,
+    GameError_GAME_OVER,
+    GameError_BUFFER_TOO_SMALL,
+    GameError_NULL_ARG,
+};
+
+static void test_error_str(void)
+{
+    fprintf(stderr, "\n--- game_error_str ---\n");
+    const size_t n = sizeof all_errors / sizeof all_errors[0];
+
+    for (size_t i = 0; i < n; i++)
+    {
+        const char *text = game_error_str(all_errors[i]);
+        char what[64];
+        snprintf(what, sizeof what, "error %d has a message", (int)all_errors[i]);
+        check(text != NULL && text[0] != '\0', what);
+    }
+
+    // Two codes with the same text would make them look alike to the player.
+    bool all_different = true;
+    for (size_t i = 0; i < n; i++)
+        for (size_t j = i + 1; j < n; j++)
+        {
+            const char *a = game_error_str(all_errors[i]);
+            const char *b = game_error_str(all_errors[j]);
+            if (a != NULL && b != NULL && strcmp(a, b) == 0)
+                all_different = false;
+        }
+    check(all_different, "every error has its own message");
+
+    // An enum variable can hold any int (a bug, a corrupted value): still a message.
+    const char *unknown = game_error_str((enum GameError)99);
+    check(unknown != NULL && unknown[0] != '\0', "value outside the enum has a message");
+}
+
 int main(void)
 {
     test_status();
     test_moves();
     test_other_functions();
     test_get_moves();
+    test_error_str();
 
     fprintf(stderr, "\n%d failure(s)\n", failures);
     assert(failures == 0);

@@ -2,6 +2,8 @@
 #define CHESS_ENGINE_FEN_INCLUDED
 #include "engine/board.h"
 
+#define MIN_FEN_BUFFER 128
+
 /**
  * Result of fen_parse and fen_format.
  * One code per FEN field, so the caller knows which field is wrong.

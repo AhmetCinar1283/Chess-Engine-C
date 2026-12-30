@@ -37,6 +37,8 @@ enum GameError
     GameError_NULL_ARG,
 };
 
+// return error message
+const char *game_error_str(enum GameError error);
 
 // reset game and go start position
 enum GameError game_reset(Game *game);
