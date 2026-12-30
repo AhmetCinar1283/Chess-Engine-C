@@ -1,17 +1,66 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <string.h>
+
+#include "driver/uart.h"
+#include "driver/uart_vfs.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
 
 #include "engine/game.h"
-#include "engine/fen.h"
+#include "cli/print.h"
 
-// static values
-static char movelist[MAX_MOVE_COUNT][MOVE_UCI_SIZE];
+// ANSI escape codes: instructions to the terminal, not visible text.
+#define CLEAR_SCREEN "\033[2J\033[H"
+#define COLOR_GREEN "\033[0;32m"
+#define COLOR_RED "\033[0;31m"
+#define COLOR_RESET "\033[0m"
 
 static const char *TAG = "GAME";
+
+// Install the UART driver so that getchar() waits for a key.
+static void console_init(void)
+{
+    uart_driver_install(CONFIG_ESP_CONSOLE_UART_NUM, 256, 0, 0, NULL, 0);
+    uart_vfs_dev_use_driver(CONFIG_ESP_CONSOLE_UART_NUM);
+    setvbuf(stdin, NULL, _IONBF, 0);
+}
+
+// Like Python's input(): read one line into buf, at most size - 1 characters.
+static void read_line(char *buf, size_t size)
+{
+    size_t len = 0;
+
+    while (true)
+    {
+        int c = getchar();
+
+        if (c == '\n') // Enter
+            break;
+
+        if (c == '\b' || c == 127) // Backspace
+        {
+            if (len > 0)
+            {
+                len--;
+                printf("\b \b"); // step back, overwrite with a space, step back
+            }
+        }
+        else if (c >= ' ' && c < 127 && len < size - 1) // printable and it fits
+        {
+            buf[len] = c;
+            len++;
+            putchar(c); // the board does not echo by itself
+        }
+        fflush(stdout); // show it now, do not wait for a newline
+    }
+
+    buf[len] = '\0';
+    putchar('\n');
+}
+
 static void game_check(enum GameError err, const char *what, bool fatal)
 {
     if (err != GameError_OK)
@@ -22,33 +71,71 @@ static void game_check(enum GameError err, const char *what, bool fatal)
     }
 }
 
+static void print_result(const Game *game)
+{
+    enum GameStatus status = game_get_status(game);
+
+    if (status == GameStatus_CHECKMATE)
+    {
+        // The side to move is the one that got mated.
+        const char *winner = game->board.side_to_move == Color_WHITE ? "Black" : "White";
+        printf("Checkmate! %s wins.\n", winner);
+    }
+    else if (status == GameStatus_STALEMATE)
+    {
+        printf("Stalemate, draw.\n");
+    }
+    else
+    {
+        printf("Draw.\n");
+    }
+}
+
 void app_main(void)
 {
-    printf("Hello from ESP32-S3\n");
+    console_init();
 
     Game game;
-    char fen_str[MIN_FEN_BUFFER];
-    int move_count = 0;
-    enum GameError game_err;
+    char line[MOVE_UCI_SIZE];
 
-    game_err = game_reset(&game);
-    game_check(game_err, "reset", true);
+    // What to say under the board after the next redraw.
+    const char *message = "New game";
+    const char *color = COLOR_GREEN;
 
-    game_err = game_get_fen(&game, fen_str, sizeof(fen_str));
-    game_check(game_err, "get_fen", true);
-    printf("FEN: %s\n", fen_str);
+    game_check(game_reset(&game), "reset", true);
 
-    game_err = game_get_moves(&game, movelist, sizeof(movelist) / sizeof(movelist[0]), &move_count);
-    game_check(game_err, "get_moves", true);
-    if (move_count > 0)
+    while (true)
     {
-        game_err = game_make_move(&game, movelist[0]);
-        game_check(game_err, "make_move", false);
+        printf(CLEAR_SCREEN);
+        print_board(&game.board, Color_WHITE);
+        printf("%s%s%s\n", color, message, COLOR_RESET);
+
+        bool over = game_get_status(&game) != GameStatus_ONGOING;
+        if (over)
+        {
+            print_result(&game);
+            printf("Type 'new' to play again: ");
+        }
+        else
+        {
+            printf("%s to move: ", game.board.side_to_move == Color_WHITE ? "White" : "Black");
+        }
+        fflush(stdout);
+
+        read_line(line, sizeof(line));
+
+        if (strcmp(line, "new") == 0)
+        {
+            game_check(game_reset(&game), "reset", true);
+            message = "New game";
+            color = COLOR_GREEN;
+        }
+        else if (!over)
+        {
+            enum GameError err = game_make_move(&game, line);
+
+            message = err == GameError_OK ? "Move played" : "Illegal move";
+            color = err == GameError_OK ? COLOR_GREEN : COLOR_RED;
+        }
     }
-
-    game_err = game_get_fen(&game, fen_str, sizeof(fen_str));
-    game_check(game_err, "get_fen", true);
-
-    printf("FEN: %s\n", fen_str);
-    printf("stack never used: %u bytes\n", (unsigned)uxTaskGetStackHighWaterMark(NULL));
 }

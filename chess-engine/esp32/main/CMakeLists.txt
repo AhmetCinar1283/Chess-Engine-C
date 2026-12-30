@@ -2,6 +2,7 @@
 idf_component_register(
     SRCS
         "chess_serial.c"
+        "../../src/cli/print.c"
     INCLUDE_DIRS
         "."
     # Components this one uses. Writing the list turns off main's default
@@ -9,4 +10,5 @@ idf_component_register(
     # "common requirements": every component gets them without listing.
     PRIV_REQUIRES
         engine
+        esp_driver_uart
 )
