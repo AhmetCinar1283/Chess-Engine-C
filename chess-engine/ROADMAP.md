@@ -6,8 +6,8 @@ Learning project: a chess engine in C17 that runs on an ESP32. Later a board-gam
 
 1. C basics and board ✅
 2. Rules and legal moves ✅
-3. ESP32 serial prototype: two players type moves over USB, first speed test **← now**
-4. Bitboards and performance
+3. ESP32 serial prototype: two players type moves over USB, first speed test ✅
+4. Bitboards and performance **← now**
 5. First AI: evaluation, alpha-beta, minimal UCI, time limit
 6. Stronger AI and difficulty levels; play against it on the ESP32
 
@@ -21,8 +21,8 @@ Toolchain: ESP-IDF v6.1.1 (C, CMake, FreeRTOS). Firmware in `esp32/`, it reuses 
 2. Engine as an ESP-IDF component: does it build for Xtensa unchanged?
 3. Read a line from serial safely ✅
 4. Game loop: two players, `game.h` API, board, mate / stalemate message ✅
-5. Speed test: perft on the device, `esp_timer`, `-O2` vs `-Os`, stack and heap use **← now**
-6. Results into ROADMAP, commit
+5. Speed test: perft on the device, `esp_timer`, `-O2` vs `-Os`, stack and heap use ✅
+6. Results into ROADMAP, commit ✅
 
 ## Stage 4 notes
 
