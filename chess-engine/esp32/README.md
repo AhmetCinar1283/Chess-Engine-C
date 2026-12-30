@@ -56,3 +56,18 @@ Hold **BOOT**, press **RST** once, release BOOT, run the command again.
 
 - Serial flasher config → Flash size: 16 MB
 - Component config → ESP PSRAM → enabled, mode: Octal
+- Compiler options → Optimization Level: performance (`-O2`)
+- Component config → ESP System Settings → CPU frequency: 240 MHz
+- Component config → ESP System Settings → Main task stack size: 32768
+- Component config → ESP System Settings → Watch CPU0 Idle Task: off
+
+## Source files (`main/`)
+
+| File | Contents |
+|---|---|
+| `main.c` | `app_main` only |
+| `console.c/.h` | keyboard input, screen codes (no chess) |
+| `chess_tui.c/.h` | two-player game loop |
+| `bench.c/.h` | perft speed test (type `perft` in the game) |
+
+A new `.c` file goes into `SRCS` in `main/CMakeLists.txt`.

@@ -1,7 +1,10 @@
-# The application component: app_main and the serial game loop.
+# The application component: app_main, terminal console, chess TUI, speed test.
 idf_component_register(
     SRCS
-        "chess_serial.c"
+        "main.c"
+        "console.c"
+        "chess_tui.c"
+        "bench.c"
         "../../src/cli/print.c"
     INCLUDE_DIRS
         "."
