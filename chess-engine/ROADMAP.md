@@ -19,9 +19,9 @@ Toolchain: ESP-IDF v6.1.1 (C, CMake, FreeRTOS). Firmware in `esp32/`, it reuses 
 
 1. Setup and hello world: cross-compile, flash, serial monitor, `app_main`
 2. Engine as an ESP-IDF component: does it build for Xtensa unchanged?
-3. Read a line from serial safely **← now**
-4. Game loop: two players, `game.h` API, board, mate / stalemate message
-5. Speed test: perft on the device, `esp_timer`, `-O2` vs `-Os`, stack and heap use
+3. Read a line from serial safely ✅
+4. Game loop: two players, `game.h` API, board, mate / stalemate message ✅
+5. Speed test: perft on the device, `esp_timer`, `-O2` vs `-Os`, stack and heap use **← now**
 6. Results into ROADMAP, commit
 
 ## Stage 4 notes
@@ -35,6 +35,15 @@ Goal: memory as well as speed. The engine should also fit smaller chips than the
 
 - **Stage 1:** C, build, tests, memory, a basic board.
 - **Stage 2:** legal moves (perft: 356M nodes, 0 errors), FEN, `game.h` API. PC speed: ~2.4M nodes/s (-O2).
+- **Stage 3 baseline (perft depth 4 from start, 197281 nodes, ESP32-S3):**
+
+  | Build | CPU | Time | Nodes/s |
+  |---|---|---|---|
+  | `-Og` | 160 MHz | 7662 ms | ~25.7k |
+  | `-O2` | 160 MHz | 6213 ms | ~31.8k |
+  | `-O2` | 240 MHz | 4141 ms | ~47.6k |
+
+  PC (`-O2`) is ~2.4M nodes/s, about 50x faster.
 
 ## Hardware
 

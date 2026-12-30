@@ -8,8 +8,10 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 
 #include "engine/game.h"
+#include "engine/perft.h"
 #include "cli/print.h"
 
 // ANSI escape codes: instructions to the terminal, not visible text.
@@ -91,7 +93,24 @@ static void print_result(const Game *game)
     }
 }
 
-void app_main(void)
+static void speed_test(void)
+{
+    Game bench;
+    for (int depth = 1; depth < 5; depth++)
+    {
+        game_reset(&bench);
+        int64_t start = esp_timer_get_time();
+        uint64_t nodes = perft(&bench.board, depth);
+        int64_t us = esp_timer_get_time() - start;
+        printf("depth %d: %llu nodes, %lld ms\n", depth, (unsigned long long)nodes, (long long)(us / 1000));
+    }
+    printf("Press Enter...");
+    fflush(stdout);
+    char wait[2];
+    read_line(wait, sizeof(wait));
+}
+
+static void play_loop_tui(void)
 {
     console_init();
 
@@ -130,6 +149,10 @@ void app_main(void)
             message = "New game";
             color = COLOR_GREEN;
         }
+        else if (strcmp(line, "perft") == 0)
+        {
+            speed_test();
+        }
         else if (!over)
         {
             enum GameError err = game_make_move(&game, line);
@@ -138,4 +161,11 @@ void app_main(void)
             color = err == GameError_OK ? COLOR_GREEN : COLOR_RED;
         }
     }
+}
+
+
+
+void app_main(void)
+{
+    play_loop_tui();
 }

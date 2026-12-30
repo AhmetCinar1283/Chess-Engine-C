@@ -11,4 +11,5 @@ idf_component_register(
     PRIV_REQUIRES
         engine
         esp_driver_uart
+        esp_timer
 )

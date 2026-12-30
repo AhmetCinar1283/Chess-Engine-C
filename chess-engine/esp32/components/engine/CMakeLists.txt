@@ -15,6 +15,7 @@ idf_component_register(
         "../../../src/engine/attack.c"
         "../../../src/engine/game.c"
         "../../../src/engine/piece_moves.c"
+        "../../../src/engine/perft.c"
     # Same as the PC build: #include "engine/board.h" is searched from src/.
     # INCLUDE_DIRS is public: components that require engine get it too.
     INCLUDE_DIRS

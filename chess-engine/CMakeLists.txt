@@ -36,6 +36,7 @@ add_library(engine STATIC
     src/engine/attack.c
     src/engine/game.c
     src/engine/piece_moves.c
+    src/engine/perft.c
     # new engine .c files go here
 )
 
