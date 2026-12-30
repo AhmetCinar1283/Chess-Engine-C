@@ -7,43 +7,47 @@ Learning project: a chess engine in C17 that runs on an ESP32. Later a board-gam
 1. C basics and board ✅
 2. Rules and legal moves ✅
 3. ESP32 serial prototype: two players type moves over USB, first speed test ✅
-4. Bitboards and performance **← now**
-5. First AI: evaluation, alpha-beta, minimal UCI, time limit
-6. Stronger AI and difficulty levels; play against it on the ESP32
+4. Undo, less memory, cheap speedups **← now**
+5. **v1:** home screen and two-player chess in a PC simulator (window = screen, keyboard = buttons)
+6. Second game (Reversi): settle the system-game API
+7. Two devices: link two simulator windows, then two ESP32s; try a cheap screen on a breadboard
+8. Final device: choose the board and parts, case, battery, factory reset, updates without internet
 
-Later (not decided): device UI and settings, more games, multiplayer, hardware.
+Every stage ends with something that works. New ideas go to the list below first.
 
-## Stage 3 lessons
+Ideas (add only when really needed): player names and profile, clock, resume and replay a game, bitboards and AI, smaller and cheaper chips.
 
-Toolchain: ESP-IDF v6.1.1 (C, CMake, FreeRTOS). Firmware in `esp32/`, it reuses `src/engine` (no copies). UI: serial terminal only; the final device gets its own screen.
+## Stage 4 lessons
 
-1. Setup and hello world: cross-compile, flash, serial monitor, `app_main`
-2. Engine as an ESP-IDF component: does it build for Xtensa unchanged?
-3. Read a line from serial safely ✅
-4. Game loop: two players, `game.h` API, board, mate / stalemate message ✅
-5. Speed test: perft on the device, `esp_timer`, `-O2` vs `-Os`, stack and heap use ✅
-6. Results into ROADMAP, commit ✅
+Goal: less memory first, then speed. The engine should also fit chips smaller than the ESP32-S3. Measure before and after every step.
 
-## Stage 4 notes
+1. Undo: move history in `Game`, `game_undo`, `undo` command in the terminal **← now**
+2. Smaller `Move`: 12 bytes to 4 (`MoveList` is 3076 bytes today)
+3. Less stack: `game_make_move` and `update_status` each hold a `MoveList` (~6.7 KB per move on the ESP32), set a RAM and stack budget
+4. Cheap speedups: first measure one move on the ESP32, then constants instead of `square_from_name` in `move_make`, king square
+5. Threefold repetition, using the history from lesson 1
 
-Goal: memory as well as speed. The engine should also fit smaller chips than the ESP32-S3 (set a RAM and stack budget first, then measure).
+## Device layers (from Stage 5)
 
-- `Move` is 12 bytes (two 4-byte enums + padding), so `MoveList` is 3076: shrink `Move` to 4 bytes.
-- `game_make_move` keeps its `MoveList` alive while `update_status` makes a second one: about 6.7 KB of stack per move on the ESP32 (main task stack raised to 8192 for now).
+- **Engine:** rules of one game only (`src/engine`). No screen, no clock.
+- **Game module:** everything about one game: its engine, drawing, cursor, turns, clock.
+- **System:** what all games share: home screen, settings, profile, win animation, saves.
+- **Platform:** screen, buttons, storage, link. The only part that changes between PC and device.
+
+System-game API, first idea (details in Stage 5):
+
+- System to game: start, button pressed, draw, stop; shared settings such as player names.
+- Game to system: "finished" with the result (who won, or draw), "exit to home".
+
+A game reports what happened, the system decides what to do about it. Rules and turns (a pass in Reversi, castling in chess) stay inside the game module. A game never calls another game or the hardware directly.
+
+The simulator keeps the device's limits: same resolution, same colors, fixed memory budget.
 
 ## Done
 
 - **Stage 1:** C, build, tests, memory, a basic board.
 - **Stage 2:** legal moves (perft: 356M nodes, 0 errors), FEN, `game.h` API. PC speed: ~2.4M nodes/s (-O2).
-- **Stage 3 baseline (perft depth 4 from start, 197281 nodes, ESP32-S3):**
-
-  | Build | CPU | Time | Nodes/s |
-  |---|---|---|---|
-  | `-Og` | 160 MHz | 7662 ms | ~25.7k |
-  | `-O2` | 160 MHz | 6213 ms | ~31.8k |
-  | `-O2` | 240 MHz | 4141 ms | ~47.6k |
-
-  PC (`-O2`) is ~2.4M nodes/s, about 50x faster.
+- **Stage 3:** two-player game over USB serial, engine unchanged on the ESP32 (ESP-IDF v6.1.1, firmware in `esp32/`). Baseline: perft 4 from start in 4141 ms, ~47.6k nodes/s (`-O2`, 240 MHz), about 50x slower than the PC.
 
 ## Hardware
 
@@ -60,6 +64,5 @@ Goal: memory as well as speed. The engine should also fit smaller chips than the
 ## Open
 
 - `fen_format` has no size parameter: outside the engine use `game_get_fen`.
-- `move_make` calls `square_from_name` up to 6 times per move: use constants when optimizing.
-- Draws still missing: insufficient material (engine), threefold repetition (needs history).
+- Draws still missing: insufficient material (engine), threefold repetition (Stage 4, lesson 5).
 - Agreement, resignation, timeout belong to the game layer: remove the unused `GameStatus` values.
